@@ -6,9 +6,9 @@
 		<Nullable>enable</Nullable>
 		<IsPackable>true</IsPackable>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-		<AssemblyVersion>1.0.1.1</AssemblyVersion>
-		<FileVersion>1.0.1.1</FileVersion>
-		<Version>2.1.1</Version>
+		<AssemblyVersion>2.2.0.0</AssemblyVersion>
+		<FileVersion>2.2.0.0</FileVersion>
+		<Version>2.2.0</Version>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<Company>SayyehBan.ir</Company>
 		<Description>سورس کمکی برای افزایش سرعت کد نویسی</Description>
@@ -33,10 +33,15 @@
   </ItemGroup>
 
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Dapper" Version="2.1.100" />
     <PackageReference Include="Elastic.Clients.Elasticsearch" Version="9.5.3" />
     <PackageReference Include="LibVLCSharp" Version="3.10.2" />
     <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.3.14" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="11.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="11.0.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.0" />
@@ -46,6 +51,7 @@
     <PackageReference Include="OllamaSharp" Version="5.5.2" />
     <PackageReference Include="RabbitMQ.Client" Version="7.3.0" />
     <PackageReference Include="RestSharp" Version="114.1.0" />
+    <PackageReference Include="Serilog" Version="4.4.0" />
     <PackageReference Include="SixLabors.ImageSharp" Version="4.1.4" />
     <PackageReference Include="StackExchange.Redis" Version="3.4.35" />
     <PackageReference Include="System.IO.Ports" Version="11.0.0" />

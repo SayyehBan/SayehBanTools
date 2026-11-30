@@ -1116,6 +1116,379 @@
             </summary>
             <returns>یک کد سایه‌بان 13 رقمی معتبر با الگوی رند</returns>
         </member>
+        <member name="T:SayehBanTools.Infrastructure.Diagnostics.DefaultDiagnosticCodesFactory">
+            <summary>
+            تولیدکننده خودکار کاتالوگ کدهای خطا و هشدار استاندارد برای هر میکروسرویس بدون نیاز به تکرار کد
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.DefaultDiagnosticCodesFactory.CreateStandardServiceCodes(System.String,System.String,System.String)">
+            <summary>
+            ساخت لیست کدهای استاندارد (Unhandled, HTTP 500/400/404/429, Slow Request) بر اساس نام سرویس و پیشوند
+            </summary>
+        </member>
+        <member name="T:SayehBanTools.Infrastructure.Diagnostics.IDiagnosticsReporter">
+            <summary>
+            صف غیرمسدودکننده و ارسال‌کننده پس‌زمینه خطاها، هشدارها و لاگ‌های Serilog از طریق SignalR و APIGateway
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.IDiagnosticsReporter.CaptureDiagnosticLog(SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem)">
+            <summary>افزودن یک لاگ خطا/هشدار به صف ارسال دسته‌ای</summary>
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.IDiagnosticsReporter.CaptureSerilogEvent(SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem)">
+            <summary>افزودن یک رویداد Serilog به صف ارسال دسته‌ای</summary>
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.IDiagnosticsReporter.SeedDiagnosticCodesAsync(System.Collections.Generic.IEnumerable{SayehBanTools.Infrastructure.Diagnostics.DiagnosticCodeSeedItem},System.Threading.CancellationToken)">
+            <summary>ثبت یا بروزرسانی کدهای خطا/هشدار استاندارد سرویس در کاتالوگ API_Diagnostics</summary>
+        </member>
+        <member name="T:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsBackgroundDispatcher">
+            <summary>
+            پیاده‌سازی صف Bounded + BackgroundService با اتصال زنده SignalR به APIGateway و fallback خودکار HTTP
+            </summary>
+        </member>
+        <member name="F:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsBackgroundDispatcher.HttpClientName">
+            <summary>نام کلاینت HTTP ثبت‌شده در DI</summary>
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsBackgroundDispatcher.#ctor(System.Net.Http.IHttpClientFactory,Microsoft.Extensions.Options.IOptions{SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions},System.Collections.Generic.IEnumerable{SayehBanTools.Infrastructure.Diagnostics.DiagnosticCodeSeedItem})">
+            <summary>سازنده سرویس صف و ارسال دسته‌ای پس‌زمینه از طریق SignalR و APIGateway</summary>
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsBackgroundDispatcher.CaptureDiagnosticLog(SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem)">
+            <inheritdoc />
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsBackgroundDispatcher.CaptureSerilogEvent(SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem)">
+            <inheritdoc />
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsBackgroundDispatcher.SeedDiagnosticCodesAsync(System.Collections.Generic.IEnumerable{SayehBanTools.Infrastructure.Diagnostics.DiagnosticCodeSeedItem},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsBackgroundDispatcher.ExecuteAsync(System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsCaptureMiddleware">
+            <summary>
+            میدلور سراسری ثبت خودکار خطاهای کنترل‌نشده، وضعیت‌های 4xx/5xx و درخواست‌های کند به API_Diagnostics
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsCaptureMiddleware.#ctor(Microsoft.AspNetCore.Http.RequestDelegate,SayehBanTools.Infrastructure.Diagnostics.IDiagnosticsReporter,Microsoft.Extensions.Options.IOptions{SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions})">
+            <summary>سازنده میدلور رصد خطاها و هشدارهای HTTP</summary>
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsCaptureMiddleware.InvokeAsync(Microsoft.AspNetCore.Http.HttpContext)">
+            <summary>اجرای پایپ‌لاین درخواست و ثبت استثناها، کدهای 4xx/5xx و کندی پاسخ</summary>
+        </member>
+        <member name="T:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions">
+            <summary>
+            تنظیمات کلاینت خطاگیر و هشدارگیر سایه‌بان (ارسال از طریق SignalR و APIGateway)
+            </summary>
+        </member>
+        <member name="F:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.SectionName">
+            <summary>نام بخش تنظیمات در appsettings.json</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.Enabled">
+            <summary>فعال یا غیرفعال بودن ارسال خطاها و هشدارها</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.GatewayBaseUrl">
+            <summary>آدرس پایه APIGateway در شبکه داکر (مثل http://api_gateway)</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.LocalGatewayFallbackUrl">
+            <summary>آدرس جایگزین APIGateway هنگام اجرای محلی خارج از کانتینر Docker</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.DiagnosticsRoutePrefix">
+            <summary>پیشوند مسیر Diagnostics در APIGateway (مثلاً diagnostics برای /diagnostics/api/... و /diagnostics/hubs/diagnostics)</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.UseSignalR">
+            <summary>استفاده از اتصال زنده SignalR برای ارسال لحظه‌ای خطاها و هشدارها به APIGateway</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.FallbackToHttpWhenSignalRDisconnected">
+            <summary>ارسال جایگزین از طریق HTTP به APIGateway در زمان قطع موقت SignalR</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.ServiceName">
+            <summary>نام سرویس ثبت‌شده در کاتالوگ API_Diagnostics</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.ApplicationName">
+            <summary>نام اپلیکیشن یا کلاینت گزارش‌دهنده</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.PlatformName">
+            <summary>نام پلتفرم/سیستم‌عامل (در صورت خالی بودن خودکار تشخیص داده می‌شود)</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.TechnologyName">
+            <summary>نام تکنولوژی (مثلاً ASP.NET Core)</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.ProgrammingLanguageName">
+            <summary>نام زبان برنامه‌نویسی (مثلاً C#)</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.AppVersion">
+            <summary>نسخه برنامه (در صورت خالی بودن از Assembly خوانده می‌شود)</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.DefaultLanguageCode">
+            <summary>کد زبان پیش‌فرض پیام‌ها (۲ حرفی ISO مثل fa یا en)</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.ErrorCodePrefix">
+            <summary>پیشوند کدهای خطای تولیدشده خودکار (مثلاً LANG یا GW)</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.MinimumSerilogLevel">
+            <summary>حداقل سطح Serilog برای ارسال خودکار به API_Diagnostics (Information, Warning, Error, Fatal)</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.ForwardSerilogToDiagnosticLogs">
+            <summary>انتقال خودکار رویدادهای Serilog به جدول مانیتورینگ DiagnosticLogs و SignalR</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.CaptureHttpStatusErrorsAndWarnings">
+            <summary>ثبت خودکار پاسخ‌های 4xx و 5xx از Middleware HTTP</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.CaptureSlowRequests">
+            <summary>ثبت هشدار برای درخواست‌های کندتر از حد آستانه</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.SlowRequestThresholdMs">
+            <summary>حد آستانه کندی درخواست بر حسب میلی‌ثانیه</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.AutoSeedDiagnosticCodes">
+            <summary>ثبت خودکار کاتالوگ کدهای خطای پیش‌فرض این سرویس در زمان راه‌اندازی</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.BatchSize">
+            <summary>تعداد رکورد در هر بسته ارسال Bulk</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.FlushIntervalSeconds">
+            <summary>بازه زمانی ارسال صف پس‌زمینه (ثانیه)</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.MaxQueueCapacity">
+            <summary>حداکثر ظرفیت صف در حافظه</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.HttpTimeoutSeconds">
+            <summary>تایم‌اوت درخواست HTTP به APIGateway (ثانیه)</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions.ExcludedPaths">
+            <summary>مسیرهایی که از مانیتورینگ HTTP مستثنی می‌شوند</summary>
+        </member>
+        <member name="T:SayehBanTools.Infrastructure.Diagnostics.DiagnosticEventType">
+            <summary>
+            نوع رویداد تشخیصی مطابق قرارداد API_Diagnostics
+            </summary>
+        </member>
+        <member name="F:SayehBanTools.Infrastructure.Diagnostics.DiagnosticEventType.Error">
+            <summary>خطا</summary>
+        </member>
+        <member name="F:SayehBanTools.Infrastructure.Diagnostics.DiagnosticEventType.Warning">
+            <summary>هشدار</summary>
+        </member>
+        <member name="F:SayehBanTools.Infrastructure.Diagnostics.DiagnosticEventType.Info">
+            <summary>اطلاع‌رسانی</summary>
+        </member>
+        <member name="T:SayehBanTools.Infrastructure.Diagnostics.DiagnosticImportanceLevel">
+            <summary>
+            سطح اهمیت رویداد تشخیصی مطابق قرارداد API_Diagnostics
+            </summary>
+        </member>
+        <member name="F:SayehBanTools.Infrastructure.Diagnostics.DiagnosticImportanceLevel.Low">
+            <summary>کم‌اهمیت (قابل پاکسازی)</summary>
+        </member>
+        <member name="F:SayehBanTools.Infrastructure.Diagnostics.DiagnosticImportanceLevel.Medium">
+            <summary>متوسط</summary>
+        </member>
+        <member name="F:SayehBanTools.Infrastructure.Diagnostics.DiagnosticImportanceLevel.High">
+            <summary>پراهمیت</summary>
+        </member>
+        <member name="F:SayehBanTools.Infrastructure.Diagnostics.DiagnosticImportanceLevel.Critical">
+            <summary>بحرانی</summary>
+        </member>
+        <member name="T:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem">
+            <summary>
+            مدل ارسال لاگ به endpoint های DiagnosticLogs/Insert و DiagnosticLogs/BulkMerge
+            </summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.ActionFlag">
+            <summary>نوع عملیات MERGE (UPSERT یا DELETE)</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.ErrorCode">
+            <summary>کد استاندارد خطا یا هشدار</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.ServiceName">
+            <summary>نام سرویس گزارش‌دهنده</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.EventType">
+            <summary>نوع رویداد (1=Error, 2=Warning, 3=Info)</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.ImportanceLevel">
+            <summary>سطح اهمیت (1=Low .. 4=Critical)</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.IsDeletable">
+            <summary>آیا لاگ قابل پاکسازی خودکار است</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.LanguageCode">
+            <summary>کد زبان ۲ حرفی پیام</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.Title">
+            <summary>عنوان کوتاه خطا یا هشدار</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.Message">
+            <summary>متن کامل پیام</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.ResolutionHint">
+            <summary>راهنمای پیشنهادی رفع مشکل</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.StackTrace">
+            <summary>پشته خطا (StackTrace)</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.RequestPath">
+            <summary>مسیر درخواست HTTP</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.HttpMethod">
+            <summary>متد HTTP</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.HttpStatusCode">
+            <summary>کد وضعیت HTTP</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.CorrelationId">
+            <summary>شناسه همبستگی درخواست</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.ClientIp">
+            <summary>آدرس IP کلاینت</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.EnvironmentName">
+            <summary>نام محیط اجرا</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.LogLevel">
+            <summary>سطح لاگ</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.SourceContext">
+            <summary>منبع تولید لاگ</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.MessageTemplate">
+            <summary>قالب پیام</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.MachineName">
+            <summary>نام ماشین یا کانتینر</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.PropertiesJson">
+            <summary>فیلدهای اضافه در قالب JSON</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.PlatformName">
+            <summary>نام سیستم‌عامل/پلتفرم</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.TechnologyName">
+            <summary>نام تکنولوژی</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.ProgrammingLanguageName">
+            <summary>نام زبان برنامه‌نویسی</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.ApplicationName">
+            <summary>نام اپلیکیشن</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.ModuleName">
+            <summary>نام ماژول یا کنترلر</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.AppVersion">
+            <summary>نسخه برنامه</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticLogCaptureItem.OccurredAt">
+            <summary>زمان وقوع به UTC</summary>
+        </member>
+        <member name="T:SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem">
+            <summary>
+            مدل ارسال لاگ خام به endpoint های SerilogLogs/IngestBulk
+            </summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem.Level">
+            <summary>سطح لاگ Serilog</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem.ServiceName">
+            <summary>نام سرویس</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem.ErrorCode">
+            <summary>کد خطا</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem.MessageTemplate">
+            <summary>قالب پیام Serilog</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem.Message">
+            <summary>پیام رندر شده</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem.Exception">
+            <summary>متن Exception</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem.SourceContext">
+            <summary>منبع تولید رویداد</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem.RequestPath">
+            <summary>مسیر درخواست HTTP</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem.HttpMethod">
+            <summary>متد HTTP</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem.HttpStatusCode">
+            <summary>کد وضعیت HTTP</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem.CorrelationId">
+            <summary>شناسه همبستگی درخواست</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem.ClientIp">
+            <summary>آدرس IP کلاینت</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem.EnvironmentName">
+            <summary>نام محیط اجرا</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem.MachineName">
+            <summary>نام ماشین یا کانتینر</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem.PropertiesJson">
+            <summary>ویژگی‌های ساختاریافته به JSON</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem.OccurredAt">
+            <summary>زمان وقوع به UTC</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem.PlatformName">
+            <summary>نام پلتفرم</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem.TechnologyName">
+            <summary>نام تکنولوژی</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem.ProgrammingLanguageName">
+            <summary>نام زبان برنامه‌نویسی</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem.ApplicationName">
+            <summary>نام اپلیکیشن</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem.ModuleName">
+            <summary>نام ماژول</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.SerilogIngestCaptureItem.AppVersion">
+            <summary>نسخه برنامه</summary>
+        </member>
+        <member name="T:SayehBanTools.Infrastructure.Diagnostics.DiagnosticCodeSeedItem">
+            <summary>
+            مدل تعریف کد خطا/هشدار استاندارد سرویس در کاتالوگ API_Diagnostics
+            </summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticCodeSeedItem.ActionFlag">
+            <summary>نوع عملیات MERGE</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticCodeSeedItem.ErrorCode">
+            <summary>کد خطای یکتا</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticCodeSeedItem.ServiceName">
+            <summary>نام سرویس مالک کد</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticCodeSeedItem.EventType">
+            <summary>نوع رویداد</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticCodeSeedItem.ImportanceLevel">
+            <summary>سطح اهمیت</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticCodeSeedItem.IsDeletable">
+            <summary>آیا قابل حذف است</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticCodeSeedItem.LanguageCode">
+            <summary>کد زبان مبدأ</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticCodeSeedItem.Title">
+            <summary>عنوان کد خطا</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticCodeSeedItem.Description">
+            <summary>توضیحات تکمیلی</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticCodeSeedItem.ResolutionSteps">
+            <summary>مراحل رفع مشکل</summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticCodeSeedItem.IsActive">
+            <summary>وضعیت فعال بودن</summary>
+        </member>
         <member name="T:SayehBanTools.Infrastructure.Elasticsearch.ElasticsearchIndexManager">
             <summary>
             مدیری برای مدیریت ایندکس‌های Elasticsearch
