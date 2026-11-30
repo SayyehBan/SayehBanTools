@@ -1174,6 +1174,26 @@
         <member name="M:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsCaptureMiddleware.InvokeAsync(Microsoft.AspNetCore.Http.HttpContext)">
             <summary>اجرای پایپ‌لاین درخواست و ثبت استثناها، کدهای 4xx/5xx و کندی پاسخ</summary>
         </member>
+        <member name="T:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientExtensions">
+            <summary>
+            متدهای Extension برای ثبت و فعال‌سازی آسان خطاگیر و هشدارگیر سایه‌بان در تمام میکروسرویس‌ها
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientExtensions.AddSayehBanDiagnostics(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration,System.String,System.String,System.Action{SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions},System.Collections.Generic.IEnumerable{SayehBanTools.Infrastructure.Diagnostics.DiagnosticCodeSeedItem})">
+            <summary>
+            ثبت سرویس‌های صف پس‌زمینه، اتصال SignalR به APIGateway، HttpClient و کاتالوگ کدهای خطای سرویس
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientExtensions.UseSayehBanDiagnostics(Microsoft.AspNetCore.Builder.IApplicationBuilder)">
+            <summary>
+            افزودن میدلور رصد خطاها، هشدارهای HTTP و کندی درخواست به پایپ‌لاین ASP.NET Core
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientExtensions.SayehBanDiagnostics(Serilog.Configuration.LoggerSinkConfiguration,System.IServiceProvider)">
+            <summary>
+            اتصال سینک Serilog به سرویس مرکزی API_Diagnostics از طریق DI
+            </summary>
+        </member>
         <member name="T:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions">
             <summary>
             تنظیمات کلاینت خطاگیر و هشدارگیر سایه‌بان (ارسال از طریق SignalR و APIGateway)
@@ -1488,6 +1508,17 @@
         </member>
         <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticCodeSeedItem.IsActive">
             <summary>وضعیت فعال بودن</summary>
+        </member>
+        <member name="T:SayehBanTools.Infrastructure.Diagnostics.RemoteDiagnosticsSerilogSink">
+            <summary>
+            سینک اختصاصی Serilog برای ارسال خودکار خطاها و هشدارهای سرویس به API_Diagnostics
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.RemoteDiagnosticsSerilogSink.#ctor(SayehBanTools.Infrastructure.Diagnostics.IDiagnosticsReporter,Microsoft.Extensions.Options.IOptions{SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions},Microsoft.AspNetCore.Http.IHttpContextAccessor)">
+            <summary>سازنده سینک ریموت Serilog</summary>
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.RemoteDiagnosticsSerilogSink.Emit(Serilog.Events.LogEvent)">
+            <inheritdoc />
         </member>
         <member name="T:SayehBanTools.Infrastructure.Elasticsearch.ElasticsearchIndexManager">
             <summary>
