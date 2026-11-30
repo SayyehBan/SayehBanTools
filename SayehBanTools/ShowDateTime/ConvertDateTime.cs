@@ -189,4 +189,81 @@ public static class ConvertDateTime
                                pc.GetDayOfMonth(DateTime.Now).ToString("00"); // این بخش اصلاح شد
         return currentPrefix;
     }
+    private static readonly PersianCalendar PersianCal = new();
+    // تبدیل تاریخ میلادی به شاهنشاهی 
+
+    public static string MiladiToShamsiAndShahanshahi(DateTime miladiDate, int formatType = 1)
+    {
+        if (miladiDate < PersianCal.MinSupportedDateTime || miladiDate > PersianCal.MaxSupportedDateTime)
+            throw new ArgumentOutOfRangeException(nameof(miladiDate), "تاریخ خارج از محدوده پشتیبانی تقویم شمسی است.");
+
+        int jYear = PersianCal.GetYear(miladiDate);
+        int jMonth = PersianCal.GetMonth(miladiDate);
+        int jDay = PersianCal.GetDayOfMonth(miladiDate);
+        int shahanshahiYear = jYear + 1180;
+
+        string persianMonthName = jMonth switch
+        {
+            1 => "فروردین",
+            2 => "اردیبهشت",
+            3 => "خرداد",
+            4 => "تیر",
+            5 => "مرداد",
+            6 => "شهریور",
+            7 => "مهر",
+            8 => "آبان",
+            9 => "آذر",
+            10 => "دی",
+            11 => "بهمن",
+            12 => "اسپند",
+            _ => ""
+        };
+
+        string persianDayName = miladiDate.DayOfWeek switch
+        {
+            DayOfWeek.Saturday => "کیوان شید - شنبه",
+            DayOfWeek.Sunday => "مهر شید - یکشنبه",
+            DayOfWeek.Monday => "مه شید - دوشنبه",
+            DayOfWeek.Tuesday => "بهرام شید - سه‌شنبه",
+            DayOfWeek.Wednesday => "تیر شید - چهارشنبه",
+            DayOfWeek.Thursday => "هرمز شید - پنج‌شنبه",
+            DayOfWeek.Friday => "ناهشید شید یا آدینه - جمعه",
+            _ => ""
+        };
+
+        return formatType switch
+        {
+            1 => $"{shahanshahiYear}/{jMonth:D2}/{jDay:D2}",
+            2 => $"{shahanshahiYear}/{persianMonthName}/{jDay:D2}",
+            3 => $"{shahanshahiYear}/{jMonth:D2}/{persianDayName}",
+            4 => $"{shahanshahiYear}/{persianMonthName}/{persianDayName}",
+            5 => $"{shahanshahiYear}/{persianDayName}/{persianMonthName}",
+            _ => $"{shahanshahiYear}/{jMonth:D2}/{jDay:D2}"
+        };
+    }
+
+    public static DateTime ShahanshahiToMiladi(string date)
+    {
+        if (string.IsNullOrWhiteSpace(date))
+            throw new ArgumentException("تاریخ نمی‌تواند خالی باشد.", nameof(date));
+
+        string[] parts = date.Trim().Split('/');
+        if (parts.Length != 3 ||
+            !int.TryParse(parts[0], out int shahanshahiYear) ||
+            !int.TryParse(parts[1], out int shamsiMonth) ||
+            !int.TryParse(parts[2], out int shamsiDay))
+        {
+            throw new ArgumentException("لطفاً تاریخ را با فرمت yyyy/MM/dd وارد کنید (مثلاً 2585/09/09).", nameof(date));
+        }
+
+        int shamsiYear = shahanshahiYear - 1180;
+        if (shamsiYear < 1 || shamsiYear > 9378 || shamsiMonth < 1 || shamsiMonth > 12)
+            throw new ArgumentOutOfRangeException(nameof(date), "سال یا ماه خارج از محدوده معتبر است.");
+
+        int maxDaysInMonth = PersianCal.GetDaysInMonth(shamsiYear, shamsiMonth);
+        if (shamsiDay < 1 || shamsiDay > maxDaysInMonth)
+            throw new ArgumentOutOfRangeException(nameof(date), $"روز باید بین 1 تا {maxDaysInMonth} باشد.");
+
+        return PersianCal.ToDateTime(shamsiYear, shamsiMonth, shamsiDay, 0, 0, 0, 0);
+    }
 }
