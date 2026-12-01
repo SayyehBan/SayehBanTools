@@ -113,6 +113,62 @@
             پاک‌سازی منابع
             </summary>
         </member>
+        <member name="T:SayehBanTools.API.Calendar.CalendarApiClient">
+            <summary>
+            کلاینت ساده و یک‌خطی برای فراخوانی سرویس API_Calendar در سایت‌ها و میکروسرویس‌ها
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.API.Calendar.CalendarApiClient.GetDayBannerTextAsync(System.String,System.String,System.Nullable{System.Int32},System.Nullable{System.DateTime},System.Boolean,System.Boolean,RestSharp.IRestClient,System.Threading.CancellationToken)">
+            <summary>
+            دریافت متن آماده بنر تقویم روز با مناسبت به زبان دلخواه با یک دستور ساده
+            مثال خروجی: "تاریخ 2585/09/25 - روز پژوهش و فناوری"
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.API.Calendar.CalendarApiClient.GetDayBannerAsync(System.String,System.String,System.Nullable{System.Int32},System.Nullable{System.DateTime},RestSharp.IRestClient,System.Threading.CancellationToken)">
+            <summary>
+            دریافت مدل بنر تقویم روز (تاریخ، مناسبت کشوری، مناسبت جهانی، نوع تعطیلی)
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.API.Calendar.CalendarApiClient.GetTodayAsync(System.String,System.String,System.Nullable{System.Int32},System.Nullable{System.DateTime},RestSharp.IRestClient,System.Threading.CancellationToken)">
+            <summary>
+            دریافت اطلاعات کامل روز تقویم (معادل time.ir) برحسب کد زبان و کشور
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.API.Calendar.CalendarApiClient.GetMonthCalendarAsync(System.String,System.Nullable{System.Int32},System.Nullable{System.Int32},System.String,System.Nullable{System.Int32},RestSharp.IRestClient,System.Threading.CancellationToken)">
+            <summary>
+            دریافت تقویم ماهانه کامل (روزها، مناسبت‌های کشوری و جهانی، تعطیلات هفتگی و مراسمی)
+            </summary>
+        </member>
+        <member name="T:SayehBanTools.API.Calendar.CalendarOccasionScope">
+            <summary>
+            محدوده مناسبت (کشوری، جهانی یا هر دو)
+            </summary>
+        </member>
+        <member name="T:SayehBanTools.API.Calendar.CalendarHolidayType">
+            <summary>
+            نوع تعطیلی روز (غیرتعطیل، تعطیل معمولی هفتگی، تعطیل مراسمی/مناسبتی یا هر دو)
+            </summary>
+        </member>
+        <member name="T:SayehBanTools.API.Calendar.CalendarOccasionItemDto">
+            <summary>
+            جزئیات یک مناسبت روز در پاسخ API تقویم
+            </summary>
+        </member>
+        <member name="T:SayehBanTools.API.Calendar.CalendarDayInfoDto">
+            <summary>
+            اطلاعات کامل یک روز تقویم (معادل time.ir) برحسب کد زبان و کشور
+            </summary>
+        </member>
+        <member name="T:SayehBanTools.API.Calendar.CalendarDayBannerDto">
+            <summary>
+            پاسخ خلاصه تک‌خطی بنر تقویم روز با مناسبت
+            </summary>
+        </member>
+        <member name="T:SayehBanTools.API.Calendar.CalendarMonthViewDto">
+            <summary>
+            نمای ماهانه تقویم (مشابه نمای جدول ماهانه time.ir)
+            </summary>
+        </member>
         <member name="T:SayehBanTools.API.Language.LanguagesCode">
             <summary>
             کلاس برای دریافت کدهای زبان از API.
@@ -232,6 +288,111 @@
             ایجاد نمونه جدید از استثنای عدم یافتن اطلاعات
             </summary>
             <param name="message">پیام خطا</param>
+        </member>
+        <member name="T:SayehBanTools.ConfigureService.Extentions.AddAuthenticationJWTExtention">
+            <summary>
+            متدهای کمکی برای احراز هویت JWT Bearer در میکروسرویس‌های سایه‌بان
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.ConfigureService.Extentions.AddAuthenticationJWTExtention.AddSayehBanJwtAuthentication(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration,System.String)">
+            <summary>
+            افزودن احراز هویت JWT از طریق بخش AppSettings در IConfiguration
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.ConfigureService.Extentions.AddAuthenticationJWTExtention.AddSayehBanJwtAuthentication(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.String,System.String,System.String)">
+            <summary>
+            افزودن احراز هویت JWT با مقادیر Issuer، Audience و Key
+            </summary>
+        </member>
+        <member name="T:SayehBanTools.ConfigureService.Extentions.AddCorsExtention">
+            <summary>
+            افزونه CORS با پشتیبانی از خواندن دامنه‌های مجاز از SQL Server یا منبع سفارشی
+            </summary>
+        </member>
+        <member name="F:SayehBanTools.ConfigureService.Extentions.AddCorsExtention.DefaultAllowedOrigins">
+            <summary>
+            لیست دامنه‌های پیش‌فرض محیط توسعه و سرویس‌های سایه‌بان
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.ConfigureService.Extentions.AddCorsExtention.AddSayehBanCorsFromSqlAsync(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Func{System.IServiceProvider,System.Threading.Tasks.Task{System.String}},System.String,System.String,System.Collections.Generic.IEnumerable{System.String})">
+            <summary>
+            پیکربندی CORS با خواندن مستقیم دامنه‌های مجاز از SQL Server (Cors_Get)
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.ConfigureService.Extentions.AddCorsExtention.AddSayehBanCorsAsync(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Func{System.IServiceProvider,System.Threading.Tasks.Task{System.Collections.Generic.IEnumerable{System.String}}},System.String,System.Collections.Generic.IEnumerable{System.String})">
+            <summary>
+            پیکربندی CORS با خواندن دامنه‌های مجاز از یک delegate سفارشی و ترکیب با دامنه‌های پیش‌فرض
+            </summary>
+        </member>
+        <member name="T:SayehBanTools.ConfigureService.Extentions.SayehBanElasticsearchConfig">
+            <summary>
+            مدل تنظیمات Elasticsearch قابل استفاده در تمام میکروسرویس‌ها
+            </summary>
+        </member>
+        <member name="T:SayehBanTools.ConfigureService.Extentions.ElasticsearchExtensions">
+            <summary>
+            افزونه پیکربندی یکپارچه Elasticsearch از SQL Server یا delegate سفارشی
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.ConfigureService.Extentions.ElasticsearchExtensions.AddSayehBanElasticsearchFromSql(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Func{System.IServiceProvider,System.Threading.Tasks.Task{System.String}},System.String,System.Action{Elastic.Clients.Elasticsearch.ElasticsearchClientSettings},System.Boolean,Microsoft.Extensions.DependencyInjection.ServiceLifetime)">
+            <summary>
+            ثبت ElasticsearchClient از SQL Server (ElasticsearchConfigGet)
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.ConfigureService.Extentions.ElasticsearchExtensions.AddSayehBanElasticsearch(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Func{System.IServiceProvider,System.Threading.Tasks.Task{SayehBanTools.ConfigureService.Extentions.SayehBanElasticsearchConfig}},System.Action{Elastic.Clients.Elasticsearch.ElasticsearchClientSettings},System.Boolean,Microsoft.Extensions.DependencyInjection.ServiceLifetime)">
+            <summary>
+            ثبت ElasticsearchClient با delegate سفارشی، تطبیق آدرس Docker/Localhost و پشتیبانی از HTTP fallback
+            </summary>
+        </member>
+        <member name="T:SayehBanTools.ConfigureService.Extentions.SayehBanRedisConfig">
+            <summary>
+            مدل تنظیمات Redis قابل استفاده در تمام میکروسرویس‌ها
+            </summary>
+        </member>
+        <member name="T:SayehBanTools.ConfigureService.Extentions.RedisExtensions">
+            <summary>
+            افزونه پیکربندی یکپارچه Redis، IConnectionMultiplexer، IMemoryCache و ICache
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.ConfigureService.Extentions.RedisExtensions.AddSayehBanRedisFromSql(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Func{System.IServiceProvider,System.Threading.Tasks.Task{System.String}},System.String,System.Boolean,System.Boolean)">
+            <summary>
+            ثبت یکپارچه Redis از SQL Server (RedisConfigGet) همراه با IConnectionMultiplexer، IMemoryCache و ICache
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.ConfigureService.Extentions.RedisExtensions.AddSayehBanRedis(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Func{System.IServiceProvider,System.Threading.Tasks.Task{SayehBanTools.ConfigureService.Extentions.SayehBanRedisConfig}},System.Boolean,System.Boolean)">
+            <summary>
+            ثبت یکپارچه Redis با delegate سفارشی، تطبیق خودکار آدرس Docker/Localhost، ثبت Multiplexer و ICache
+            </summary>
+        </member>
+        <member name="T:SayehBanTools.ConfigureService.Extentions.ScalarExtention">
+            <summary>
+            کلاس افزودنی برای پیکربندی Scalar OpenAPI
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.ConfigureService.Extentions.ScalarExtention.AddScalarService(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.String,System.String,System.String)">
+            <summary>
+            افزودن سرویس Scalar به کانتینر DI با پشتیبانی از Bearer JWT
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.ConfigureService.Extentions.ScalarExtention.AddSayehBanScalar(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.String,System.String,System.String)">
+            <summary>
+            افزودن سرویس Scalar به کانتینر DI با پشتیبانی از Bearer JWT
+            </summary>
+        </member>
+        <member name="T:SayehBanTools.ConfigureService.Extentions.SwaggerExtention">
+            <summary>
+            اتصال فایل XML به مستندات OpenAPI و افزودن احراز هویت Bearer برای Swagger UI
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.ConfigureService.Extentions.SwaggerExtention.AddSwaggerService(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.String,System.String,System.String,System.String)">
+            <summary>
+            افزودن Swagger به سرویس‌ها
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.ConfigureService.Extentions.SwaggerExtention.AddSayehBanSwagger(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.String,System.String,System.String,System.String)">
+            <summary>
+            افزودن Swagger به سرویس‌ها با فایل XML خودکار و پشتیبانی از JWT Bearer
+            </summary>
         </member>
         <member name="T:SayehBanTools.ConnectionDB.RabbitMQConnection">
             <summary>
@@ -3479,6 +3640,26 @@
             دریافت نام روز هفته (مثل: شنبه)
             </summary>
         </member>
+        <member name="T:SayehBanTools.Utilities.Helper.RuntimeEnvironmentHelper">
+            <summary>
+            کمک‌رسان تشخیص محیط اجرا (Docker یا میزبان محلی) و تطبیق آدرس سرویس‌ها
+            </summary>
+        </member>
+        <member name="P:SayehBanTools.Utilities.Helper.RuntimeEnvironmentHelper.IsRunningInContainer">
+            <summary>
+            آیا برنامه داخل کانتینر Docker اجرا می‌شود
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.Utilities.Helper.RuntimeEnvironmentHelper.ResolveServiceHost(System.String)">
+            <summary>
+            تطبیق نام هاست برای سرویس‌های زیرساختی (Elasticsearch / Redis) متناسب با محیط اجرا
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.Utilities.Helper.RuntimeEnvironmentHelper.ResolveServiceUrl(System.String)">
+            <summary>
+            تطبیق آدرس URL کامل (مانند Elasticsearch ServerUrl) متناسب با محیط اجرا
+            </summary>
+        </member>
         <member name="T:SayehBanTools.Utilities.Mapper.DynamicMapperTranslations">
             <summary>
             ابزارهای مپینگ پویا برای تبدیل dynamic به مدل‌های DTO
@@ -3871,6 +4052,44 @@
             <returns>یک Task که نشان‌دهنده تکمیل عملیات است.</returns>
             <exception cref="T:System.InvalidOperationException">در صورت خطا در دریافت داده از API.</exception>
             <exception cref="T:System.ArgumentException">در صورتی که کد زبان معتبر نباشد.</exception>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type)">
+            <summary>
+            Generates a documentation comment ID for a type.
+            Example: T:Namespace.Outer+Inner`1 becomes T:Namespace.Outer.Inner`1
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.PropertyInfo)">
+            <summary>
+            Generates a documentation comment ID for a property.
+            Example: P:Namespace.ContainingType.PropertyName or for an indexer P:Namespace.ContainingType.Item(System.Int32)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.MethodInfo)">
+            <summary>
+            Generates a documentation comment ID for a method (or constructor).
+            For example:
+              M:Namespace.ContainingType.MethodName(ParamType1,ParamType2)~ReturnType
+              M:Namespace.ContainingType.#ctor(ParamType)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.GetTypeDocId(System.Type,System.Boolean,System.Boolean)">
+            <summary>
+            Generates a documentation ID string for a type.
+            This method handles nested types (replacing '+' with '.'),
+            generic types, arrays, pointers, by-ref types, and generic parameters.
+            The <paramref name="includeGenericArguments"/> flag controls whether
+            constructed generic type arguments are emitted, while <paramref name="omitGenericArity"/>
+            controls whether the generic arity marker (e.g. "`1") is appended.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.NormalizeDocId(System.String)">
+            <summary>
+            Normalizes a documentation comment ID to match the compiler-style format.
+            Strips the return type suffix for ordinary methods but retains it for conversion operators.
+            </summary>
+            <param name="docId">The documentation comment ID to normalize.</param>
+            <returns>The normalized documentation comment ID.</returns>
         </member>
     </members>
 </doc>
