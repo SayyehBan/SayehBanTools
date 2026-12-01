@@ -95,6 +95,8 @@ public sealed class DiagnosticsBackgroundDispatcher : BackgroundService, IDiagno
             ? _options.PlatformName!
             : OperatingSystem.IsLinux() ? "Linux" : OperatingSystem.IsWindows() ? "Windows" : "Other";
         _resolvedEnvironment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production";
+
+        PackageDiagnosticsBridge.RegisterReporter(this, _options);
     }
 
     /// <inheritdoc />
@@ -239,6 +241,7 @@ public sealed class DiagnosticsBackgroundDispatcher : BackgroundService, IDiagno
         if (serilogBuffer.Count > 0) await SendSerilogBatchAsync(serilogBuffer, shutdownCts.Token);
 
         await DisposeHubAsync();
+        PackageDiagnosticsBridge.UnregisterReporter(this);
     }
 
     private async Task EnsureSignalRConnectedAsync(CancellationToken cancellationToken)

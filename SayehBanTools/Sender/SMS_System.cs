@@ -45,6 +45,7 @@ public class SMS_System
         }
         catch (HttpRequestException ex)
         {
+            Infrastructure.Diagnostics.PackageDiagnosticsBridge.ReportError("SMS_System.SendPatternAsync", "SMS_HTTP_ERROR", ex.Message, ex);
             Console.WriteLine("Error sending SMS: " + ex.Message);
             return (new HttpResponseMessage(HttpStatusCode.InternalServerError), ex.Message); // Return a default HttpResponseMessage with error message
         }
@@ -92,6 +93,7 @@ public class SMS_System
         }
         catch (HttpRequestException ex)
         {
+            Infrastructure.Diagnostics.PackageDiagnosticsBridge.ReportError("SMS_System.SendPatternAsync", "SMS_HTTP_ERROR", ex.Message, ex);
             Console.WriteLine("Error sending SMS: " + ex.Message);
             return (new HttpResponseMessage(HttpStatusCode.InternalServerError), ex.Message); // Return a default HttpResponseMessage with error message
         }
@@ -144,6 +146,7 @@ public class SMS_System
         }
         catch (WebException ex)
         {
+            Infrastructure.Diagnostics.PackageDiagnosticsBridge.ReportError("SMS_System.SendFile", "SMS_WEB_ERROR", ex.Message, ex);
             Console.WriteLine("Error sending SMS: " + ex.Message);
             return (ex.Message); // Return empty content and error status code}
         }
@@ -205,6 +208,7 @@ public class SMS_System
         }
         catch (HttpRequestException ex)
         {
+            Infrastructure.Diagnostics.PackageDiagnosticsBridge.ReportError("SMS_System.SendPeerToPeerAsync", "SMS_HTTP_ERROR", ex.Message, ex);
             Console.WriteLine("Error sending SMS: " + ex.Message);
             return ("", -1); // Return empty content and error status code
         }
@@ -254,6 +258,7 @@ public class SMS_System
         }
         catch (WebException ex)
         {
+            Infrastructure.Diagnostics.PackageDiagnosticsBridge.ReportError("SMS_System.SendFile", "SMS_WEB_ERROR", ex.Message, ex);
             Console.WriteLine("Error sending SMS: " + ex.Message);
             return (ex.Message); // Return empty content and error status code}
         }
@@ -285,6 +290,7 @@ public class SMS_System
         }
         catch (HttpRequestException ex)
         {
+            Infrastructure.Diagnostics.PackageDiagnosticsBridge.ReportError("SMS_System.GetCreditAsync", "SMS_CREDIT_ERROR", ex.Message, ex);
             Console.WriteLine("Error getting credit: " + ex.Message);
             return ("", -1); // Return empty content and error status code
         }
@@ -321,6 +327,7 @@ public class SMS_System
         }
         catch (HttpRequestException ex)
         {
+            Infrastructure.Diagnostics.PackageDiagnosticsBridge.ReportError("SMS_System.GetSendListAsync", "SMS_LIST_ERROR", ex.Message, ex);
             Console.WriteLine("Error getting send list: " + ex.Message);
             return ("", -1); // Return empty content and error status code
         }

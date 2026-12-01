@@ -1,4 +1,5 @@
 ﻿using SayehBanTools.Encryptor;
+using SayehBanTools.Infrastructure.Diagnostics;
 using System.Security.Cryptography;
 namespace SayehBanTools.ConnectionDB;
 /// <summary>
@@ -52,14 +53,17 @@ public partial class RabbitMQConnection
         }
         catch (FormatException ex)
         {
+            PackageDiagnosticsBridge.ReportError("RabbitMQConnection.RabbitMQAsync", "RABBITMQ_FORMAT_ERROR", ex.Message, ex);
             throw new InvalidOperationException("Invalid Base64 string in encrypted data.", ex);
         }
         catch (CryptographicException ex)
         {
+            PackageDiagnosticsBridge.ReportError("RabbitMQConnection.RabbitMQAsync", "RABBITMQ_DECRYPT_ERROR", ex.Message, ex);
             throw new InvalidOperationException("Decryption failed. Check the initVector or passPhrase.", ex);
         }
         catch (Exception ex)
         {
+            PackageDiagnosticsBridge.ReportError("RabbitMQConnection.RabbitMQAsync", "RABBITMQ_URI_ERROR", ex.Message, ex);
             throw new InvalidOperationException("Failed to create RabbitMQ URI.", ex);
         }
     }
@@ -108,14 +112,17 @@ public partial class RabbitMQConnection
         }
         catch (FormatException ex)
         {
+            PackageDiagnosticsBridge.ReportError("RabbitMQConnection.RabbitMQAsync", "RABBITMQ_FORMAT_ERROR", ex.Message, ex);
             throw new InvalidOperationException("Invalid Base64 string in encrypted data.", ex);
         }
         catch (CryptographicException ex)
         {
+            PackageDiagnosticsBridge.ReportError("RabbitMQConnection.RabbitMQAsync", "RABBITMQ_DECRYPT_ERROR", ex.Message, ex);
             throw new InvalidOperationException("Decryption failed. Check the initVector or passPhrase.", ex);
         }
         catch (Exception ex)
         {
+            PackageDiagnosticsBridge.ReportError("RabbitMQConnection.RabbitMQAsync", "RABBITMQ_URI_ERROR", ex.Message, ex);
             throw new InvalidOperationException("Failed to create RabbitMQ URI.", ex);
         }
 

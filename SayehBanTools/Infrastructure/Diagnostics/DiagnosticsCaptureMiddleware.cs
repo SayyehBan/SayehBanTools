@@ -93,11 +93,28 @@ public sealed class DiagnosticsCaptureMiddleware
     {
         var controllerName = context.GetRouteValue("controller")?.ToString();
         var actionName = context.GetRouteValue("action")?.ToString();
+        var hostModule = string.IsNullOrWhiteSpace(controllerName)
+            ? null
+            : string.IsNullOrWhiteSpace(actionName) ? controllerName : $"{controllerName}.{actionName}";
+
+        var origin = DiagnosticOriginClassifier.Classify(ex, ex.Source, hostModule);
         var prefix = string.IsNullOrWhiteSpace(_options.ErrorCodePrefix) ? "APP" : _options.ErrorCodePrefix;
-        var errorCode = $"{prefix}_UNHANDLED_EXCEPTION";
+        var errorCode = origin.IsPackageOrigin
+            ? $"SBTOOLS_PKG_UNHANDLED_EXCEPTION"
+            : $"{prefix}_UNHANDLED_EXCEPTION";
 
         Log.ForContext("SkipDiagnosticsSink", true)
-            .Error(ex, "Unhandled exception on {HttpMethod} {RequestPath} (CorrelationId: {CorrelationId})", httpMethod, requestPath, correlationId);
+            .ForContext("ErrorOrigin", origin.ErrorOrigin)
+            .ForContext("PackageName", origin.PackageName ?? string.Empty)
+            .Error(ex, "[{ErrorOrigin}] Unhandled exception on {HttpMethod} {RequestPath} (CorrelationId: {CorrelationId})", origin.ErrorOrigin, httpMethod, requestPath, correlationId);
+
+        var rawProps = JsonSerializer.Serialize(new
+        {
+            ExceptionType = ex.GetType().FullName,
+            ElapsedMs = elapsedMs,
+            QueryString = context.Request.QueryString.Value,
+            HostModule = hostModule
+        });
 
         _reporter.CaptureDiagnosticLog(new DiagnosticLogCaptureItem
         {
@@ -107,9 +124,13 @@ public sealed class DiagnosticsCaptureMiddleware
             ImportanceLevel = (byte)DiagnosticImportanceLevel.Critical,
             IsDeletable = false,
             LanguageCode = _options.DefaultLanguageCode,
-            Title = $"خطای بحرانی کنترل‌نشده در {controllerName ?? _options.ServiceName}",
+            Title = DiagnosticOriginClassifier.FormatTitleWithOrigin(
+                $"خطای بحرانی کنترل‌نشده در {controllerName ?? _options.ServiceName}",
+                origin),
             Message = ex.Message,
-            ResolutionHint = "لاگ StackTrace و CorrelationId را بررسی کرده و ورودی‌ها یا وابستگی‌های SQL/Redis/Elasticsearch را کنترل کنید.",
+            ResolutionHint = origin.IsPackageOrigin
+                ? $"این خطا از درون پکیج {origin.PackageName} رخ داده است؛ ورودی‌های ارسال‌شده به {origin.DetectedModuleName ?? "متد پکیج"} و StackTrace را بررسی کنید."
+                : "لاگ StackTrace و CorrelationId را بررسی کرده و ورودی‌ها یا وابستگی‌های SQL/Redis/Elasticsearch را کنترل کنید.",
             StackTrace = ex.ToString(),
             RequestPath = requestPath,
             HttpMethod = httpMethod,
@@ -117,16 +138,9 @@ public sealed class DiagnosticsCaptureMiddleware
             CorrelationId = correlationId,
             ClientIp = clientIp,
             LogLevel = "Fatal",
-            SourceContext = ex.Source,
-            ModuleName = string.IsNullOrWhiteSpace(controllerName)
-                ? null
-                : string.IsNullOrWhiteSpace(actionName) ? controllerName : $"{controllerName}.{actionName}",
-            PropertiesJson = JsonSerializer.Serialize(new
-            {
-                ExceptionType = ex.GetType().FullName,
-                ElapsedMs = elapsedMs,
-                QueryString = context.Request.QueryString.Value
-            })
+            SourceContext = origin.IsPackageOrigin ? (origin.PackageName ?? ex.Source) : ex.Source,
+            ModuleName = origin.IsPackageOrigin ? (origin.DetectedModuleName ?? origin.PackageName) : hostModule,
+            PropertiesJson = DiagnosticOriginClassifier.MergeOriginProperties(rawProps, origin)
         });
     }
 

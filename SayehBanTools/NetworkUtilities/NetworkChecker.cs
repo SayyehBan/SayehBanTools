@@ -82,8 +82,13 @@ namespace SayehBanTools.NetworkUtilities
                     return ipData?.ip ?? "127.0.0.1";
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                Infrastructure.Diagnostics.PackageDiagnosticsBridge.ReportWarning(
+                    "NetworkChecker.GetPublicIPAddressAsync",
+                    "PUBLIC_IP_WARNING",
+                    "دریافت IP عمومی ناموفق بود و مقدار پیش‌فرض برگردانده شد.",
+                    ex);
                 return "127.0.0.1";
             }
         }

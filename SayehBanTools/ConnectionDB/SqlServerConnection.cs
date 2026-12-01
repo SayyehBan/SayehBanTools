@@ -1,4 +1,5 @@
 ﻿using SayehBanTools.Encryptor;
+using SayehBanTools.Infrastructure.Diagnostics;
 using System.Security.Cryptography;
 namespace SayehBanTools.ConnectionDB;
 /// <summary>
@@ -43,14 +44,17 @@ public class SqlServerConnection
         }
         catch (FormatException ex)
         {
+            PackageDiagnosticsBridge.ReportError("SqlServerConnection.ConnectionString", "SQL_FORMAT_ERROR", ex.Message, ex);
             throw new InvalidOperationException("Invalid Base64 string in encrypted data.", ex);
         }
         catch (CryptographicException ex)
         {
+            PackageDiagnosticsBridge.ReportError("SqlServerConnection.ConnectionString", "SQL_DECRYPT_ERROR", ex.Message, ex);
             throw new InvalidOperationException("Decryption failed. Check the initVector or passPhrase.", ex);
         }
         catch (Exception ex)
         {
+            PackageDiagnosticsBridge.ReportError("SqlServerConnection.ConnectionString", "SQL_CONN_ERROR", ex.Message, ex);
             throw new Exception(ex.Message);
         }
     }
@@ -114,14 +118,17 @@ public class SqlServerConnection
         }
         catch (FormatException ex)
         {
+            PackageDiagnosticsBridge.ReportError("SqlServerConnection.ConnectionString", "SQL_FORMAT_ERROR", ex.Message, ex);
             throw new InvalidOperationException("Invalid Base64 string in encrypted data.", ex);
         }
         catch (CryptographicException ex)
         {
+            PackageDiagnosticsBridge.ReportError("SqlServerConnection.ConnectionString", "SQL_DECRYPT_ERROR", ex.Message, ex);
             throw new InvalidOperationException("Decryption failed. Check the initVector or passPhrase.", ex);
         }
         catch (Exception ex)
         {
+            PackageDiagnosticsBridge.ReportError("SqlServerConnection.ConnectionString", "SQL_CONN_ERROR", ex.Message, ex);
             throw new Exception(ex.Message);
         }
 
@@ -190,14 +197,17 @@ public class SqlServerConnection
         }
         catch (FormatException ex)
         {
+            PackageDiagnosticsBridge.ReportError("SqlServerConnection.ConnectionString", "SQL_FORMAT_ERROR", ex.Message, ex);
             throw new InvalidOperationException("Invalid Base64 string in encrypted data.", ex);
         }
         catch (CryptographicException ex)
         {
+            PackageDiagnosticsBridge.ReportError("SqlServerConnection.ConnectionString", "SQL_DECRYPT_ERROR", ex.Message, ex);
             throw new InvalidOperationException("Decryption failed. Check the initVector or passPhrase.", ex);
         }
         catch (Exception ex)
         {
+            PackageDiagnosticsBridge.ReportError("SqlServerConnection.ConnectionString", "SQL_CONN_ERROR", ex.Message, ex);
             throw new Exception(ex.Message);
         }
     }

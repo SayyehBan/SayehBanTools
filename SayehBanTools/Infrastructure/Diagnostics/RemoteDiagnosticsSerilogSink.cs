@@ -62,8 +62,29 @@ public sealed class RemoteDiagnosticsSerilogSink : ILogEventSink
 
         var prefix = string.IsNullOrWhiteSpace(_options.ErrorCodePrefix) ? "APP" : _options.ErrorCodePrefix;
         var httpCtx = _httpContextAccessor?.HttpContext;
+        var moduleName = GetStr("ModuleName") ?? httpCtx?.GetRouteValue("controller")?.ToString();
+        var origin = DiagnosticOriginClassifier.Classify(
+            logEvent.Exception,
+            sourceContext,
+            moduleName,
+            GetStr("ErrorOrigin"),
+            GetStr("PackageName"));
+
+        props["ErrorOrigin"] = origin.ErrorOrigin;
+        if (!string.IsNullOrWhiteSpace(origin.PackageName))
+        {
+            props["PackageName"] = origin.PackageName;
+            props["PackageVersion"] = DiagnosticOriginClassifier.CurrentPackageVersion;
+        }
+
         var errorCode = GetStr("ErrorCode");
-        if (string.IsNullOrWhiteSpace(errorCode) && logEvent.Exception is not null)
+        if (string.IsNullOrWhiteSpace(errorCode) && origin.IsPackageOrigin)
+        {
+            errorCode = logEvent.Exception is not null
+                ? $"SBTOOLS_PKG_{logEvent.Exception.GetType().Name.ToUpperInvariant()}"
+                : $"SBTOOLS_PKG_{logEvent.Level.ToString().ToUpperInvariant()}";
+        }
+        else if (string.IsNullOrWhiteSpace(errorCode) && logEvent.Exception is not null)
         {
             errorCode = $"{prefix}_{logEvent.Exception.GetType().Name.ToUpperInvariant()}";
         }
@@ -72,21 +93,31 @@ public sealed class RemoteDiagnosticsSerilogSink : ILogEventSink
             errorCode = $"{prefix}_SERILOG_{logEvent.Level.ToString().ToUpperInvariant()}";
         }
 
+        var renderedMessage = logEvent.RenderMessage();
+        if (origin.IsPackageOrigin && !string.IsNullOrWhiteSpace(origin.PackageName))
+        {
+            var pkgPrefix = $"[Package: {origin.PackageName}]";
+            if (!renderedMessage.StartsWith(pkgPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                renderedMessage = $"{pkgPrefix} {renderedMessage}";
+            }
+        }
+
         var item = new SerilogIngestCaptureItem
         {
             Level = logEvent.Level.ToString(),
             ServiceName = GetStr("ServiceName") ?? _options.ServiceName,
             ErrorCode = errorCode,
             MessageTemplate = logEvent.MessageTemplate.Text,
-            Message = logEvent.RenderMessage(),
+            Message = renderedMessage,
             Exception = logEvent.Exception?.ToString(),
-            SourceContext = sourceContext,
+            SourceContext = origin.IsPackageOrigin ? (origin.DetectedModuleName ?? origin.PackageName ?? sourceContext) : sourceContext,
             RequestPath = GetStr("RequestPath") ?? httpCtx?.Request.Path.Value,
             HttpMethod = GetStr("HttpMethod") ?? httpCtx?.Request.Method,
             HttpStatusCode = GetInt("HttpStatusCode") ?? httpCtx?.Response?.StatusCode,
             CorrelationId = GetStr("CorrelationId") ?? GetStr("TraceId") ?? httpCtx?.TraceIdentifier,
             ClientIp = GetStr("ClientIp") ?? httpCtx?.Connection.RemoteIpAddress?.ToString(),
-            ModuleName = GetStr("ModuleName") ?? httpCtx?.GetRouteValue("controller")?.ToString(),
+            ModuleName = origin.IsPackageOrigin ? (origin.DetectedModuleName ?? origin.PackageName) : moduleName,
             PropertiesJson = props.Count > 0 ? JsonSerializer.Serialize(props) : null,
             OccurredAt = logEvent.Timestamp.UtcDateTime,
             PlatformName = GetStr("PlatformName"),

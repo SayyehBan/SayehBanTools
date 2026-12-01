@@ -75,6 +75,40 @@ public static class DiagnosticsClientExtensions
     }
 
     /// <summary>
+    /// ثبت رصدگر داخلی با پیاده‌سازی سفارشی IDiagnosticsReporter (مخصوص سرور مرکزی API_Diagnostics بدون ارسال حلقه‌ای HTTP)
+    /// </summary>
+    public static IServiceCollection AddSayehBanLocalDiagnostics<TReporter>(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        Action<DiagnosticsClientOptions>? configure = null)
+        where TReporter : class, IDiagnosticsReporter
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        services.AddHttpContextAccessor();
+
+        var section = configuration.GetSection(DiagnosticsClientOptions.SectionName);
+        services.Configure<DiagnosticsClientOptions>(section);
+        if (configure is not null)
+        {
+            services.PostConfigure(configure);
+        }
+
+        services.AddSingleton<IDiagnosticsReporter>(sp =>
+        {
+            var reporter = ActivatorUtilities.CreateInstance<TReporter>(sp);
+            var opts = sp.GetRequiredService<IOptions<DiagnosticsClientOptions>>().Value;
+            PackageDiagnosticsBridge.RegisterReporter(reporter, opts);
+            return reporter;
+        });
+
+        services.AddSingleton<RemoteDiagnosticsSerilogSink>();
+
+        return services;
+    }
+
+    /// <summary>
     /// افزودن میدلور رصد خطاها، هشدارهای HTTP و کندی درخواست به پایپ‌لاین ASP.NET Core
     /// </summary>
     public static IApplicationBuilder UseSayehBanDiagnostics(this IApplicationBuilder app)

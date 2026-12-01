@@ -92,6 +92,30 @@ public static class DefaultDiagnosticCodesFactory
                 Title = $"هشدار کندی پاسخ‌دهی در سرویس {svc}",
                 Description = "زمان پاسخ‌گویی درخواست از آستانه استاندارد فراتر رفته است.",
                 ResolutionSteps = "وضعیت کش Redis، تاخیر Elasticsearch یا فشار روی SQL Server را بررسی نمایید."
+            },
+            new()
+            {
+                ErrorCode = "SBTOOLS_PKG_UNHANDLED_EXCEPTION",
+                ServiceName = svc,
+                EventType = (byte)DiagnosticEventType.Error,
+                ImportanceLevel = (byte)DiagnosticImportanceLevel.Critical,
+                IsDeletable = false,
+                LanguageCode = lang,
+                Title = $"[Package: SayehBanTools] خطای کنترل‌نشده درون پکیج SayehBanTools",
+                Description = "یک استثنای کنترل‌نشده از درون متدهای پکیج SayehBanTools پرتاب شده است.",
+                ResolutionSteps = "1. بخش PropertiesJson (فیلد PackageName و DetectedModule) را بررسی کنید.\n2. ورودی‌های ارسالی پروژه میزبان به متد پکیج را کنترل نمایید."
+            },
+            new()
+            {
+                ErrorCode = "SBTOOLS_PKG_WARNING",
+                ServiceName = svc,
+                EventType = (byte)DiagnosticEventType.Warning,
+                ImportanceLevel = (byte)DiagnosticImportanceLevel.Medium,
+                IsDeletable = true,
+                LanguageCode = lang,
+                Title = $"[Package: SayehBanTools] هشدار داخلی پکیج SayehBanTools",
+                Description = "یکی از ابزارهای پکیج SayehBanTools با هشدار مواجه شده است.",
+                ResolutionSteps = "جزئیات ModuleName و PropertiesJson را در داشبورد مانیتورینگ بررسی کنید."
             }
         ];
     }

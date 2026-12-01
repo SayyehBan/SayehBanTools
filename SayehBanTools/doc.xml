@@ -1126,6 +1126,36 @@
             ساخت لیست کدهای استاندارد (Unhandled, HTTP 500/400/404/429, Slow Request) بر اساس نام سرویس و پیشوند
             </summary>
         </member>
+        <member name="T:SayehBanTools.Infrastructure.Diagnostics.DiagnosticOriginInfo">
+            <summary>
+            نتیجه تشخیص منشأ خطا یا هشدار (از پکیج‌های سایه‌بان یا از پروژه میزبان)
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.DiagnosticOriginInfo.#ctor(System.String,System.String,System.String)">
+            <summary>
+            نتیجه تشخیص منشأ خطا یا هشدار (از پکیج‌های سایه‌بان یا از پروژه میزبان)
+            </summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticOriginInfo.IsPackageOrigin">
+            <summary>آیا خطا یا هشدار از درون پکیج‌های سایه‌بان رخ داده است</summary>
+        </member>
+        <member name="T:SayehBanTools.Infrastructure.Diagnostics.DiagnosticOriginClassifier">
+            <summary>
+            تشخیص خودکار اینکه خطا/هشدار از پکیج‌های SayehBanTools / SayehBanTools.Framework بوده یا از کد پروژه میزبان
+            </summary>
+        </member>
+        <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticOriginClassifier.CurrentPackageVersion">
+            <summary>نسخه اسمبلی فعلی SayehBanTools</summary>
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.DiagnosticOriginClassifier.Classify(System.Exception,System.String,System.String,System.String,System.String)">
+            <summary>تشخیص منشأ خطا بر اساس استثنا، SourceContext و ModuleName</summary>
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.DiagnosticOriginClassifier.MergeOriginProperties(System.String,SayehBanTools.Infrastructure.Diagnostics.DiagnosticOriginInfo)">
+            <summary>افزودن اطلاعات منشأ خطا به JSON ویژگی‌ها بدون از بین بردن فیلدهای قبلی</summary>
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.DiagnosticOriginClassifier.FormatTitleWithOrigin(System.String,SayehBanTools.Infrastructure.Diagnostics.DiagnosticOriginInfo)">
+            <summary>افزودن برچسب منشأ پکیج به عنوان پیام در صورت وقوع خطا داخل پکیج</summary>
+        </member>
         <member name="T:SayehBanTools.Infrastructure.Diagnostics.IDiagnosticsReporter">
             <summary>
             صف غیرمسدودکننده و ارسال‌کننده پس‌زمینه خطاها، هشدارها و لاگ‌های Serilog از طریق SignalR و APIGateway
@@ -1182,6 +1212,11 @@
         <member name="M:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientExtensions.AddSayehBanDiagnostics(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration,System.String,System.String,System.Action{SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions},System.Collections.Generic.IEnumerable{SayehBanTools.Infrastructure.Diagnostics.DiagnosticCodeSeedItem})">
             <summary>
             ثبت سرویس‌های صف پس‌زمینه، اتصال SignalR به APIGateway، HttpClient و کاتالوگ کدهای خطای سرویس
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientExtensions.AddSayehBanLocalDiagnostics``1(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration,System.Action{SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions})">
+            <summary>
+            ثبت رصدگر داخلی با پیاده‌سازی سفارشی IDiagnosticsReporter (مخصوص سرور مرکزی API_Diagnostics بدون ارسال حلقه‌ای HTTP)
             </summary>
         </member>
         <member name="M:SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientExtensions.UseSayehBanDiagnostics(Microsoft.AspNetCore.Builder.IApplicationBuilder)">
@@ -1508,6 +1543,24 @@
         </member>
         <member name="P:SayehBanTools.Infrastructure.Diagnostics.DiagnosticCodeSeedItem.IsActive">
             <summary>وضعیت فعال بودن</summary>
+        </member>
+        <member name="T:SayehBanTools.Infrastructure.Diagnostics.PackageDiagnosticsBridge">
+            <summary>
+            پل ارسال خطاها و هشدارهای داخلی پکیج SayehBanTools به سامانه رصد آنلاین API_Diagnostics
+            با برچسب‌گذاری دقیق منشأ (Package: SayehBanTools) جهت تفکیک کامل از خطاهای پروژه میزبان
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.PackageDiagnosticsBridge.RegisterReporter(SayehBanTools.Infrastructure.Diagnostics.IDiagnosticsReporter,SayehBanTools.Infrastructure.Diagnostics.DiagnosticsClientOptions)">
+            <summary>ثبت Reporter فعال هنگام راه‌اندازی سرویس میزبان</summary>
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.PackageDiagnosticsBridge.UnregisterReporter(SayehBanTools.Infrastructure.Diagnostics.IDiagnosticsReporter)">
+            <summary>حذف Reporter هنگام خاموش شدن سرویس میزبان</summary>
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.PackageDiagnosticsBridge.ReportWarning(System.String,System.String,System.String,System.Exception,System.String,System.Object)">
+            <summary>ثبت هشدار داخلی پکیج SayehBanTools با منشأ مشخص</summary>
+        </member>
+        <member name="M:SayehBanTools.Infrastructure.Diagnostics.PackageDiagnosticsBridge.ReportError(System.String,System.String,System.String,System.Exception,System.String,System.Object)">
+            <summary>ثبت خطای داخلی پکیج SayehBanTools با منشأ مشخص</summary>
         </member>
         <member name="T:SayehBanTools.Infrastructure.Diagnostics.RemoteDiagnosticsSerilogSink">
             <summary>
