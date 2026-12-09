@@ -1,4 +1,6 @@
-﻿using SayehBanTools.Encryptor;
+﻿using System.Security.Cryptography;
+using System.Text;
+using SayehBanTools.Encryptor;
 
 namespace SayehBanToolsTest.Encryptor;
 /// <summary>
@@ -108,5 +110,136 @@ public class StringEncryptorTests
         string encrypted1 = await StringEncryptor.EncryptAsync(TestPlainText, TestInitVector, passPhrase1);
         string encrypted2 = await StringEncryptor.EncryptAsync(TestPlainText, TestInitVector, passPhrase2);
         Assert.NotEqual(encrypted1, encrypted2);
+    }
+
+    // تست غیرتکراری بودن خروجی رمزنگاری برای ورودی یکسان (Salt و Nonce تصادفی)
+    [Fact]
+    public async Task EncryptAsync_SameInputTwice_ProducesDifferentCiphertextsAndBothDecrypt()
+    {
+        string encrypted1 = await StringEncryptor.EncryptAsync(TestPlainText, TestInitVector, TestPassPhrase);
+        string encrypted2 = await StringEncryptor.EncryptAsync(TestPlainText, TestInitVector, TestPassPhrase);
+
+        Assert.NotEqual(encrypted1, encrypted2);
+        Assert.Equal(TestPlainText, await StringEncryptor.DecryptAsync(encrypted1, TestInitVector, TestPassPhrase));
+        Assert.Equal(TestPlainText, await StringEncryptor.DecryptAsync(encrypted2, TestInitVector, TestPassPhrase));
+    }
+
+    // تست متد مدرن بدون نیاز به IV ایستا همراه با متن فارسی و یونیکد
+    [Fact]
+    public async Task EncryptAndDecryptAsync_WithoutInitVector_SupportsUnicodeAndReturnsOriginalText()
+    {
+        const string unicodeText = "رمز عبور آزمایشی: سایه‌بان 🔐";
+        string encrypted = await StringEncryptor.EncryptAsync(unicodeText, TestPassPhrase);
+        string decrypted = await StringEncryptor.DecryptAsync(encrypted, TestPassPhrase);
+
+        Assert.True(StringEncryptor.IsModernEncryptedFormat(encrypted));
+        Assert.Equal(unicodeText, decrypted);
+    }
+
+    // تست کشف دستکاری متن رمزنگاری‌شده (حمله Bit-Flipping / Tampering)
+    [Fact]
+    public async Task DecryptAsync_TamperedCiphertext_ThrowsCryptographicException()
+    {
+        string encrypted = await StringEncryptor.EncryptAsync(TestPlainText, TestInitVector, TestPassPhrase);
+        byte[] bytes = Convert.FromBase64String(encrypted);
+        bytes[^1] ^= 0xFF; // تغییر آخرین بایت متن رمزنگاری‌شده
+        string tampered = Convert.ToBase64String(bytes);
+
+        await Assert.ThrowsAnyAsync<CryptographicException>(() =>
+            StringEncryptor.DecryptAsync(tampered, TestInitVector, TestPassPhrase));
+    }
+
+    // تست کشف دستکاری تگ احراز اصالت (GCM Tag)
+    [Fact]
+    public async Task DecryptAsync_WithoutIV_TamperedTag_ThrowsCryptographicException()
+    {
+        string encrypted = await StringEncryptor.EncryptAsync(TestPlainText, TestPassPhrase);
+        byte[] bytes = Convert.FromBase64String(encrypted);
+        bytes[40] ^= 0x01; // تغییر یک بیت در ناحیه تگ احراز اصالت
+        string tampered = Convert.ToBase64String(bytes);
+
+        await Assert.ThrowsAnyAsync<CryptographicException>(() =>
+            StringEncryptor.DecryptAsync(tampered, TestPassPhrase));
+    }
+
+    // تست خطا هنگام تغییر عبارت عبور یا IV
+    [Fact]
+    public async Task DecryptAsync_WrongPassPhraseOrWrongIV_ThrowsCryptographicException()
+    {
+        string encrypted = await StringEncryptor.EncryptAsync(TestPlainText, TestInitVector, TestPassPhrase);
+
+        await Assert.ThrowsAnyAsync<CryptographicException>(() =>
+            StringEncryptor.DecryptAsync(encrypted, TestInitVector, "WrongPassPhrase"));
+
+        await Assert.ThrowsAnyAsync<CryptographicException>(() =>
+            StringEncryptor.DecryptAsync(encrypted, "6543210987654321", TestPassPhrase));
+    }
+
+    // تست عدم امکان رمزگشایی بین دو حالت با IV و بدون IV
+    [Fact]
+    public async Task DecryptAsync_ModeMismatch_ThrowsCryptographicException()
+    {
+        string encryptedWithoutIv = await StringEncryptor.EncryptAsync(TestPlainText, TestPassPhrase);
+        string encryptedWithIv = await StringEncryptor.EncryptAsync(TestPlainText, TestInitVector, TestPassPhrase);
+
+        await Assert.ThrowsAnyAsync<CryptographicException>(() =>
+            StringEncryptor.DecryptAsync(encryptedWithoutIv, TestInitVector, TestPassPhrase));
+
+        await Assert.ThrowsAnyAsync<CryptographicException>(() =>
+            StringEncryptor.DecryptAsync(encryptedWithIv, TestPassPhrase));
+    }
+
+    // تست پشتیبانی از رمزگشایی داده‌های قدیمی (v1 CBC) و مسدودسازی آن در حالت Strict
+    [Fact]
+    public async Task DecryptAsync_LegacyV1Ciphertext_SucceedsWithFallbackAndFailsInStrictMode()
+    {
+        string legacyCipherText = EncryptLegacyV1ForTest(TestPlainText, TestInitVector, TestPassPhrase);
+
+        Assert.False(StringEncryptor.IsModernEncryptedFormat(legacyCipherText));
+
+        string decrypted = await StringEncryptor.DecryptAsync(legacyCipherText, TestInitVector, TestPassPhrase);
+        Assert.Equal(TestPlainText, decrypted);
+
+        await Assert.ThrowsAsync<CryptographicException>(() =>
+            StringEncryptor.DecryptAsync(legacyCipherText, TestInitVector, TestPassPhrase, allowLegacyFallback: false));
+    }
+
+    // تست رمزگشایی رشته اتصال در فرمت مدرن بدون IV
+    [Fact]
+    public async Task DecryptConnectionStringAsync_WithoutIV_WithSeparator_DecryptsWithPrefix()
+    {
+        const string prefix = "Server=.;Password=";
+        string encrypted = await StringEncryptor.EncryptAsync("Secret@123", TestPassPhrase);
+        string input = $"{prefix}||{encrypted}";
+
+        string result = await StringEncryptor.DecryptConnectionStringAsync(input, TestPassPhrase);
+        Assert.Equal($"{prefix}Secret@123", result);
+    }
+
+    private static string EncryptLegacyV1ForTest(string plainText, string initVector, string passPhrase)
+    {
+        byte[] ivBytes = Encoding.UTF8.GetBytes(initVector);
+        byte[] keyBytes = Rfc2898DeriveBytes.Pbkdf2(
+            password: passPhrase,
+            salt: Array.Empty<byte>(),
+            iterations: 100_000,
+            hashAlgorithm: HashAlgorithmName.SHA256,
+            outputLength: 32);
+        byte[] plainBytes = Encoding.UTF8.GetBytes(plainText);
+
+        using Aes aes = Aes.Create();
+        aes.Mode = CipherMode.CBC;
+        aes.Padding = PaddingMode.PKCS7;
+        aes.Key = keyBytes;
+        aes.IV = ivBytes;
+
+        using ICryptoTransform encryptor = aes.CreateEncryptor(aes.Key, aes.IV);
+        using MemoryStream ms = new MemoryStream();
+        using (CryptoStream cs = new CryptoStream(ms, encryptor, CryptoStreamMode.Write))
+        {
+            cs.Write(plainBytes, 0, plainBytes.Length);
+            cs.FlushFinalBlock();
+        }
+        return Convert.ToBase64String(ms.ToArray());
     }
 }

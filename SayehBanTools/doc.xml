@@ -989,21 +989,55 @@
             کلاس مدیریت رمزگذاری
             </summary>
         </member>
-        <member name="M:SayehBanTools.Encryptor.StringEncryptor.EncryptAsync(System.String,System.String,System.String)">
+        <member name="M:SayehBanTools.Encryptor.StringEncryptor.EncryptAsync(System.String,System.String)">
             <summary>
-            رمزگذاری رشته
+            رمزگذاری امن رشته با AES-256-GCM بدون نیاز به IV ایستا (پیشنهادی برای استفاده جدید)
             </summary>
             <param name="plainText">متن ورودی</param>
-            <param name="initVector">وکتور اولیه (باید 16 بایت باشد)</param>
+            <param name="passPhrase">عبارت عبور</param>
+            <returns>رشته رمزنگاری‌شده احراز هویت‌شده به‌صورت Base64</returns>
+        </member>
+        <member name="M:SayehBanTools.Encryptor.StringEncryptor.EncryptAsync(System.String,System.String,System.String)">
+            <summary>
+            رمزگذاری رشته با استاندارد امنیتی AES-256-GCM (دارای Salt و Nonce تصادفی و تگ احراز اصالت)
+            </summary>
+            <param name="plainText">متن ورودی</param>
+            <param name="initVector">وکتور اولیه (باید 16 بایت باشد؛ به‌عنوان لایه دوم کلید و داده احراز هویت‌شده استفاده می‌شود)</param>
             <param name="passPhrase">عبارت عبور</param>
             <returns>رشته رمزنگاری‌شده به‌صورت Base64</returns>
         </member>
+        <member name="M:SayehBanTools.Encryptor.StringEncryptor.DecryptAsync(System.String,System.String)">
+            <summary>
+            رمزگشایی رشته رمزنگاری‌شده با متد مدرن (بدون IV)
+            </summary>
+            <param name="cipherText">رشته رمزنگاری‌شده (Base64)</param>
+            <param name="passPhrase">عبارت عبور</param>
+            <returns>رشته رمزگشایی‌شده</returns>
+        </member>
         <member name="M:SayehBanTools.Encryptor.StringEncryptor.DecryptAsync(System.String,System.String,System.String)">
             <summary>
-            رمزگشایی رشته
+            رمزگشایی رشته (پشتیبانی از فرمت مدرن AES-256-GCM و سازگاری با داده‌های قدیمی AES-256-CBC)
             </summary>
             <param name="cipherText">رشته رمزنگاری‌شده (Base64)</param>
             <param name="initVector">وکتور اولیه</param>
+            <param name="passPhrase">عبارت عبور</param>
+            <returns>رشته رمزگشایی‌شده</returns>
+        </member>
+        <member name="M:SayehBanTools.Encryptor.StringEncryptor.DecryptAsync(System.String,System.String,System.String,System.Boolean)">
+            <summary>
+            رمزگشایی رشته با قابلیت غیرفعال‌سازی سازگاری با فرمت قدیمی (Strict Mode برای جلوگیری از حملات Downgrade)
+            </summary>
+            <param name="cipherText">رشته رمزنگاری‌شده (Base64)</param>
+            <param name="initVector">وکتور اولیه</param>
+            <param name="passPhrase">عبارت عبور</param>
+            <param name="allowLegacyFallback">در صورت false بودن، فقط فرمت مدرن احراز هویت‌شده پذیرفته می‌شود</param>
+            <returns>رشته رمزگشایی‌شده</returns>
+        </member>
+        <member name="M:SayehBanTools.Encryptor.StringEncryptor.DecryptConnectionStringAsync(System.String,System.String)">
+            <summary>
+            رمزگشایی رشته اتصال (فرمت مدرن بدون IV)
+            </summary>
+            <param name="plainText">رشته ورودی</param>
             <param name="passPhrase">عبارت عبور</param>
             <returns>رشته رمزگشایی‌شده</returns>
         </member>
@@ -1016,14 +1050,26 @@
             <param name="passPhrase">عبارت عبور</param>
             <returns>رشته رمزگشایی‌شده</returns>
         </member>
+        <member name="M:SayehBanTools.Encryptor.StringEncryptor.IsModernEncryptedFormat(System.String)">
+            <summary>
+            بررسی می‌کند که آیا رشته رمزنگاری‌شده با فرمت مدرن و احراز هویت‌شده (v2) تولید شده است یا خیر
+            </summary>
+            <param name="cipherText">رشته رمزنگاری‌شده (Base64)</param>
+            <returns>true اگر فرمت مدرن باشد، در غیر این صورت false</returns>
+        </member>
         <member name="M:SayehBanTools.Encryptor.StringEncryptor.GetValidIV(System.String)">
             <summary>
             تولید IV معتبر از رشته ورودی
             </summary>
         </member>
-        <member name="M:SayehBanTools.Encryptor.StringEncryptor.DeriveKeyFromPassPhrase(System.String)">
+        <member name="M:SayehBanTools.Encryptor.StringEncryptor.DeriveV2Key(System.String,System.ReadOnlySpan{System.Byte},System.Byte[],System.Span{System.Byte})">
             <summary>
-            تولید کلید امن از عبارت عبور با PBKDF2
+            اشتقاق کلید مدرن با PBKDF2-HMAC-SHA512 همراه با Salt تصادفی و HKDF-SHA512 برای جداسازی دامنه
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.Encryptor.StringEncryptor.DeriveLegacyKeyFromPassPhrase(System.String)">
+            <summary>
+            تولید کلید قدیمی از عبارت عبور با PBKDF2 (صرفاً جهت پشتیبانی از رمزگشایی داده‌های قدیمی)
             </summary>
         </member>
         <member name="T:SayehBanTools.Extensions.PagingExtensions">
