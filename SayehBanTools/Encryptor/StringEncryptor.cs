@@ -1,5 +1,9 @@
 ﻿using System.Security.Cryptography;
 using System.Text;
+using Org.BouncyCastle.Crypto;
+using Org.BouncyCastle.Crypto.Engines;
+using Org.BouncyCastle.Crypto.Modes;
+using Org.BouncyCastle.Crypto.Parameters;
 namespace SayehBanTools.Encryptor;
 /// <summary>
 /// کلاس مدیریت رمزگذاری
@@ -17,16 +21,22 @@ public static class StringEncryptor
     private const int ModernPbkdf2Iterations = 210_000; // مطابق توصیه OWASP برای PBKDF2-HMAC-SHA512
 
     private static ReadOnlySpan<byte> V2Magic => "SBE\x02"u8; // پیشوند شناسایی نسخه 2
+    private static ReadOnlySpan<byte> V3Magic => "SBE\x03"u8;
     private const byte ModeWithoutIv = 0x01;
     private const byte ModeWithIv = 0x02;
     private const int V2HeaderSize = 4 + 1 + SaltSizeBytes + NonceSizeBytes; // 33 بایت
     private const int V2MinPayloadSize = V2HeaderSize + TagSizeBytes; // 49 بایت
+    private const int V3HeaderSize = 4 + 1;
+    private const int V3MinPayloadSize = V3HeaderSize + TagSizeBytes;
 
     private static ReadOnlySpan<byte> HkdfInfoNoIv => "SayehBanTools.StringEncryptor.v2.NoIV"u8;
     private static ReadOnlySpan<byte> HkdfInfoWithIv => "SayehBanTools.StringEncryptor.v2.WithIV"u8;
+    private static ReadOnlySpan<byte> V3PbkdfSalt => "SayehBanTools.StringEncryptor.v3.Salt"u8;
+    private static ReadOnlySpan<byte> V3HkdfInfoNoIv => "SayehBanTools.StringEncryptor.v3.NoIV"u8;
+    private static ReadOnlySpan<byte> V3HkdfInfoWithIv => "SayehBanTools.StringEncryptor.v3.WithIV"u8;
 
     /// <summary>
-    /// رمزگذاری امن رشته با AES-256-GCM بدون نیاز به IV ایستا (پیشنهادی برای استفاده جدید)
+    /// رمزگذاری قطعی رشته با AES-256-GCM-SIV بدون نیاز به IV ایستا
     /// </summary>
     /// <param name="plainText">متن ورودی</param>
     /// <param name="passPhrase">عبارت عبور</param>
@@ -36,11 +46,11 @@ public static class StringEncryptor
         {
             ValidateRequired(plainText, nameof(plainText));
             ValidateRequired(passPhrase, nameof(passPhrase));
-            return EncryptV2Core(plainText, passPhrase, ivBytes: null);
+            return EncryptV3Core(plainText, passPhrase, ivBytes: null);
         });
 
     /// <summary>
-    /// رمزگذاری رشته با استاندارد امنیتی AES-256-GCM (دارای Salt و Nonce تصادفی و تگ احراز اصالت)
+    /// رمزگذاری قطعی رشته با AES-256-GCM-SIV و IV اختیاری به‌عنوان لایه دوم کلید
     /// </summary>
     /// <param name="plainText">متن ورودی</param>
     /// <param name="initVector">وکتور اولیه (باید 16 بایت باشد؛ به‌عنوان لایه دوم کلید و داده احراز هویت‌شده استفاده می‌شود)</param>
@@ -56,7 +66,7 @@ public static class StringEncryptor
             byte[] ivBytes = GetValidIV(initVector);
             try
             {
-                return EncryptV2Core(plainText, passPhrase, ivBytes);
+                return EncryptV3Core(plainText, passPhrase, ivBytes);
             }
             finally
             {
@@ -77,6 +87,9 @@ public static class StringEncryptor
             ValidateRequired(passPhrase, nameof(passPhrase));
 
             byte[] cipherBytes = Convert.FromBase64String(cipherText);
+            if (HasV3Header(cipherBytes))
+                return DecryptV3Core(cipherBytes, passPhrase, ivBytes: null);
+
             if (!HasV2Header(cipherBytes))
                 throw new CryptographicException("Invalid or legacy encrypted payload. Use the overload with initVector for legacy data.");
 
@@ -84,7 +97,7 @@ public static class StringEncryptor
         });
 
     /// <summary>
-    /// رمزگشایی رشته (پشتیبانی از فرمت مدرن AES-256-GCM و سازگاری با داده‌های قدیمی AES-256-CBC)
+    /// رمزگشایی رشته (پشتیبانی از فرمت‌های مدرن احراز هویت‌شده و سازگاری با داده‌های قدیمی AES-256-CBC)
     /// </summary>
     /// <param name="cipherText">رشته رمزنگاری‌شده (Base64)</param>
     /// <param name="initVector">وکتور اولیه</param>
@@ -113,6 +126,9 @@ public static class StringEncryptor
             {
                 byte[] cipherBytes = Convert.FromBase64String(cipherText);
 
+                if (HasV3Header(cipherBytes))
+                    return DecryptV3Core(cipherBytes, passPhrase, ivBytes);
+
                 if (HasV2Header(cipherBytes))
                     return DecryptV2Core(cipherBytes, passPhrase, ivBytes);
 
@@ -140,6 +156,88 @@ public static class StringEncryptor
         return await DecryptConnectionStringCoreAsync(plainText, cipher => DecryptAsync(cipher, passPhrase));
     }
 
+    private static string EncryptV3Core(string plainText, string passPhrase, byte[]? ivBytes)
+    {
+        byte[] plainBytes = Encoding.UTF8.GetBytes(plainText);
+        Span<byte> aesKey = stackalloc byte[KeySizeBytes];
+        byte[] keyBytes = new byte[KeySizeBytes];
+
+        try
+        {
+            byte[] output = new byte[V3HeaderSize + TagSizeBytes + plainBytes.Length];
+            V3Magic.CopyTo(output.AsSpan(0, 4));
+            output[4] = ivBytes is null ? ModeWithoutIv : ModeWithIv;
+
+            DeriveV3Key(passPhrase, ivBytes, aesKey);
+            aesKey.CopyTo(keyBytes);
+
+            Span<byte> associatedData = stackalloc byte[V3HeaderSize + (ivBytes?.Length ?? 0)];
+            BuildAssociatedData(output.AsSpan(0, V3HeaderSize), ivBytes, associatedData);
+
+            GcmSivBlockCipher cipher = new GcmSivBlockCipher(new AesEngine());
+            cipher.Init(true, new AeadParameters(new KeyParameter(keyBytes), TagSizeBytes * 8, new byte[NonceSizeBytes], associatedData.ToArray()));
+            int written = cipher.ProcessBytes(plainBytes, 0, plainBytes.Length, output, V3HeaderSize);
+            written += cipher.DoFinal(output, V3HeaderSize + written);
+
+            if (written != output.Length - V3HeaderSize)
+                throw new CryptographicException("Unexpected encrypted payload length.");
+
+            return Convert.ToBase64String(output);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(plainBytes);
+            CryptographicOperations.ZeroMemory(aesKey);
+            CryptographicOperations.ZeroMemory(keyBytes);
+        }
+    }
+
+    private static string DecryptV3Core(byte[] cipherBytes, string passPhrase, byte[]? ivBytes)
+    {
+        if (cipherBytes.Length < V3MinPayloadSize)
+            throw new CryptographicException("Invalid encrypted payload length.");
+
+        byte mode = cipherBytes[4];
+        if (ivBytes is null && mode != ModeWithoutIv)
+            throw new CryptographicException("This ciphertext requires an initVector for decryption.");
+        if (ivBytes is not null && mode != ModeWithIv)
+            throw new CryptographicException("This ciphertext was encrypted without an initVector.");
+
+        ReadOnlySpan<byte> encryptedPayload = cipherBytes.AsSpan(V3HeaderSize);
+        byte[] plainBytes = new byte[encryptedPayload.Length - TagSizeBytes];
+        Span<byte> aesKey = stackalloc byte[KeySizeBytes];
+        byte[] keyBytes = new byte[KeySizeBytes];
+
+        try
+        {
+            DeriveV3Key(passPhrase, ivBytes, aesKey);
+            aesKey.CopyTo(keyBytes);
+
+            Span<byte> associatedData = stackalloc byte[V3HeaderSize + (ivBytes?.Length ?? 0)];
+            BuildAssociatedData(cipherBytes.AsSpan(0, V3HeaderSize), ivBytes, associatedData);
+
+            GcmSivBlockCipher cipher = new GcmSivBlockCipher(new AesEngine());
+            cipher.Init(false, new AeadParameters(new KeyParameter(keyBytes), TagSizeBytes * 8, new byte[NonceSizeBytes], associatedData.ToArray()));
+            int written = cipher.ProcessBytes(cipherBytes, V3HeaderSize, encryptedPayload.Length, plainBytes, 0);
+            written += cipher.DoFinal(plainBytes, written);
+
+            if (written != plainBytes.Length)
+                throw new CryptographicException("Unexpected decrypted payload length.");
+
+            return Encoding.UTF8.GetString(plainBytes);
+        }
+        catch (InvalidCipherTextException ex)
+        {
+            throw new CryptographicException("Ciphertext authentication failed.", ex);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(plainBytes);
+            CryptographicOperations.ZeroMemory(aesKey);
+            CryptographicOperations.ZeroMemory(keyBytes);
+        }
+    }
+
     /// <summary>
     /// رمزگشایی رشته اتصال
     /// </summary>
@@ -156,7 +254,7 @@ public static class StringEncryptor
     }
 
     /// <summary>
-    /// بررسی می‌کند که آیا رشته رمزنگاری‌شده با فرمت مدرن و احراز هویت‌شده (v2) تولید شده است یا خیر
+    /// بررسی می‌کند که آیا رشته رمزنگاری‌شده با فرمت مدرن و احراز هویت‌شده تولید شده است یا خیر
     /// </summary>
     /// <param name="cipherText">رشته رمزنگاری‌شده (Base64)</param>
     /// <returns>true اگر فرمت مدرن باشد، در غیر این صورت false</returns>
@@ -168,7 +266,8 @@ public static class StringEncryptor
         try
         {
             byte[] cipherBytes = Convert.FromBase64String(cipherText);
-            return HasV2Header(cipherBytes) && cipherBytes.Length >= V2MinPayloadSize;
+            return (HasV2Header(cipherBytes) && cipherBytes.Length >= V2MinPayloadSize)
+                || (HasV3Header(cipherBytes) && cipherBytes.Length >= V3MinPayloadSize);
         }
         catch (FormatException)
         {
@@ -221,43 +320,6 @@ public static class StringEncryptor
             throw new ArgumentNullException(paramName);
     }
 
-    private static string EncryptV2Core(string plainText, string passPhrase, byte[]? ivBytes)
-    {
-        byte[] plainBytes = Encoding.UTF8.GetBytes(plainText);
-        Span<byte> aesKey = stackalloc byte[KeySizeBytes];
-
-        try
-        {
-            byte[] output = new byte[V2HeaderSize + TagSizeBytes + plainBytes.Length];
-            V2Magic.CopyTo(output.AsSpan(0, 4));
-            output[4] = ivBytes is null ? ModeWithoutIv : ModeWithIv;
-
-            Span<byte> salt = output.AsSpan(5, SaltSizeBytes);
-            RandomNumberGenerator.Fill(salt);
-
-            Span<byte> nonce = output.AsSpan(5 + SaltSizeBytes, NonceSizeBytes);
-            RandomNumberGenerator.Fill(nonce);
-
-            Span<byte> tag = output.AsSpan(V2HeaderSize, TagSizeBytes);
-            Span<byte> cipherTextSpan = output.AsSpan(V2HeaderSize + TagSizeBytes, plainBytes.Length);
-
-            DeriveV2Key(passPhrase, salt, ivBytes, aesKey);
-
-            Span<byte> associatedData = stackalloc byte[V2HeaderSize + (ivBytes?.Length ?? 0)];
-            BuildAssociatedData(output.AsSpan(0, V2HeaderSize), ivBytes, associatedData);
-
-            using AesGcm aesGcm = new AesGcm(aesKey, TagSizeBytes);
-            aesGcm.Encrypt(nonce, plainBytes, cipherTextSpan, tag, associatedData);
-
-            return Convert.ToBase64String(output);
-        }
-        finally
-        {
-            CryptographicOperations.ZeroMemory(plainBytes);
-            CryptographicOperations.ZeroMemory(aesKey);
-        }
-    }
-
     private static string DecryptV2Core(byte[] cipherBytes, string passPhrase, byte[]? ivBytes)
     {
         if (cipherBytes.Length < V2MinPayloadSize)
@@ -300,7 +362,7 @@ public static class StringEncryptor
     {
         header.CopyTo(destination);
         if (ivBytes is not null)
-            ivBytes.CopyTo(destination.Slice(V2HeaderSize));
+            ivBytes.CopyTo(destination.Slice(header.Length));
     }
 
     private static string DecryptLegacyV1Core(byte[] cipherBytes, byte[] ivBytes, string passPhrase)
@@ -329,6 +391,9 @@ public static class StringEncryptor
     private static bool HasV2Header(byte[] cipherBytes)
         => cipherBytes.Length >= 4 && cipherBytes.AsSpan(0, 4).SequenceEqual(V2Magic);
 
+    private static bool HasV3Header(byte[] cipherBytes)
+        => cipherBytes.Length >= 4 && cipherBytes.AsSpan(0, 4).SequenceEqual(V3Magic);
+
     /// <summary>
     /// تولید IV معتبر از رشته ورودی
     /// </summary>
@@ -348,6 +413,18 @@ public static class StringEncryptor
     /// اشتقاق کلید مدرن با PBKDF2-HMAC-SHA512 همراه با Salt تصادفی و HKDF-SHA512 برای جداسازی دامنه
     /// </summary>
     private static void DeriveV2Key(string passPhrase, ReadOnlySpan<byte> salt, byte[]? ivBytes, Span<byte> destinationKey)
+        => DeriveKey(passPhrase, salt, ivBytes, HkdfInfoNoIv, HkdfInfoWithIv, destinationKey);
+
+    private static void DeriveV3Key(string passPhrase, byte[]? ivBytes, Span<byte> destinationKey)
+        => DeriveKey(passPhrase, V3PbkdfSalt, ivBytes, V3HkdfInfoNoIv, V3HkdfInfoWithIv, destinationKey);
+
+    private static void DeriveKey(
+        string passPhrase,
+        ReadOnlySpan<byte> pbkdfSalt,
+        byte[]? ivBytes,
+        ReadOnlySpan<byte> hkdfInfoNoIv,
+        ReadOnlySpan<byte> hkdfInfoWithIv,
+        Span<byte> destinationKey)
     {
         byte[] passBytes = Encoding.UTF8.GetBytes(passPhrase);
         Span<byte> masterKey = stackalloc byte[KeySizeBytes];
@@ -356,13 +433,13 @@ public static class StringEncryptor
         {
             Rfc2898DeriveBytes.Pbkdf2(
                 password: passBytes,
-                salt: salt,
+                salt: pbkdfSalt,
                 destination: masterKey,
                 iterations: ModernPbkdf2Iterations,
                 hashAlgorithm: HashAlgorithmName.SHA512);
 
             ReadOnlySpan<byte> hkdfSalt = ivBytes is null ? ReadOnlySpan<byte>.Empty : ivBytes;
-            ReadOnlySpan<byte> hkdfInfo = ivBytes is null ? HkdfInfoNoIv : HkdfInfoWithIv;
+            ReadOnlySpan<byte> hkdfInfo = ivBytes is null ? hkdfInfoNoIv : hkdfInfoWithIv;
 
             HKDF.DeriveKey(
                 hashAlgorithmName: HashAlgorithmName.SHA512,

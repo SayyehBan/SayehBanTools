@@ -108,6 +108,21 @@
             ارسال یک پرامپت دلخواه و دریافت پاسخ (برای استفاده‌های عمومی، نه فقط ترجمه)
             </summary>
         </member>
+        <member name="M:SayehBanTools.AI.Ollama.llama.LocalAiTranslator.TranslateAsync(System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            ترجمه یک متن با پشتیبانی از CancellationToken
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.AI.Ollama.llama.LocalAiTranslator.AskAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            ارسال پرامپت با پشتیبانی از CancellationToken
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.AI.Ollama.llama.LocalAiTranslator.ListModelsAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            دریافت لیست مدل‌های نصب‌شده روی سرور Ollama
+            </summary>
+        </member>
         <member name="M:SayehBanTools.AI.Ollama.llama.LocalAiTranslator.Dispose">
             <summary>
             پاک‌سازی منابع
@@ -991,7 +1006,7 @@
         </member>
         <member name="M:SayehBanTools.Encryptor.StringEncryptor.EncryptAsync(System.String,System.String)">
             <summary>
-            رمزگذاری امن رشته با AES-256-GCM بدون نیاز به IV ایستا (پیشنهادی برای استفاده جدید)
+            رمزگذاری قطعی رشته با AES-256-GCM-SIV بدون نیاز به IV ایستا
             </summary>
             <param name="plainText">متن ورودی</param>
             <param name="passPhrase">عبارت عبور</param>
@@ -999,7 +1014,7 @@
         </member>
         <member name="M:SayehBanTools.Encryptor.StringEncryptor.EncryptAsync(System.String,System.String,System.String)">
             <summary>
-            رمزگذاری رشته با استاندارد امنیتی AES-256-GCM (دارای Salt و Nonce تصادفی و تگ احراز اصالت)
+            رمزگذاری قطعی رشته با AES-256-GCM-SIV و IV اختیاری به‌عنوان لایه دوم کلید
             </summary>
             <param name="plainText">متن ورودی</param>
             <param name="initVector">وکتور اولیه (باید 16 بایت باشد؛ به‌عنوان لایه دوم کلید و داده احراز هویت‌شده استفاده می‌شود)</param>
@@ -1016,7 +1031,7 @@
         </member>
         <member name="M:SayehBanTools.Encryptor.StringEncryptor.DecryptAsync(System.String,System.String,System.String)">
             <summary>
-            رمزگشایی رشته (پشتیبانی از فرمت مدرن AES-256-GCM و سازگاری با داده‌های قدیمی AES-256-CBC)
+            رمزگشایی رشته (پشتیبانی از فرمت‌های مدرن احراز هویت‌شده و سازگاری با داده‌های قدیمی AES-256-CBC)
             </summary>
             <param name="cipherText">رشته رمزنگاری‌شده (Base64)</param>
             <param name="initVector">وکتور اولیه</param>
@@ -1052,7 +1067,7 @@
         </member>
         <member name="M:SayehBanTools.Encryptor.StringEncryptor.IsModernEncryptedFormat(System.String)">
             <summary>
-            بررسی می‌کند که آیا رشته رمزنگاری‌شده با فرمت مدرن و احراز هویت‌شده (v2) تولید شده است یا خیر
+            بررسی می‌کند که آیا رشته رمزنگاری‌شده با فرمت مدرن و احراز هویت‌شده تولید شده است یا خیر
             </summary>
             <param name="cipherText">رشته رمزنگاری‌شده (Base64)</param>
             <returns>true اگر فرمت مدرن باشد، در غیر این صورت false</returns>

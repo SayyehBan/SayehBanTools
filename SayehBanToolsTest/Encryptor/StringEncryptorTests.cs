@@ -112,16 +112,26 @@ public class StringEncryptorTests
         Assert.NotEqual(encrypted1, encrypted2);
     }
 
-    // تست غیرتکراری بودن خروجی رمزنگاری برای ورودی یکسان (Salt و Nonce تصادفی)
+    // تست یکسان بودن خروجی رمزنگاری برای ورودی و کلیدهای یکسان
     [Fact]
-    public async Task EncryptAsync_SameInputTwice_ProducesDifferentCiphertextsAndBothDecrypt()
+    public async Task EncryptAsync_SameInputTwice_ProducesSameCiphertextAndBothDecrypt()
     {
         string encrypted1 = await StringEncryptor.EncryptAsync(TestPlainText, TestInitVector, TestPassPhrase);
         string encrypted2 = await StringEncryptor.EncryptAsync(TestPlainText, TestInitVector, TestPassPhrase);
 
-        Assert.NotEqual(encrypted1, encrypted2);
+        Assert.Equal(encrypted1, encrypted2);
         Assert.Equal(TestPlainText, await StringEncryptor.DecryptAsync(encrypted1, TestInitVector, TestPassPhrase));
         Assert.Equal(TestPlainText, await StringEncryptor.DecryptAsync(encrypted2, TestInitVector, TestPassPhrase));
+    }
+
+    [Fact]
+    public async Task EncryptAsync_SameInputWithoutIV_ProducesSameCiphertext()
+    {
+        string encrypted1 = await StringEncryptor.EncryptAsync(TestPlainText, TestPassPhrase);
+        string encrypted2 = await StringEncryptor.EncryptAsync(TestPlainText, TestPassPhrase);
+
+        Assert.Equal(encrypted1, encrypted2);
+        Assert.Equal(TestPlainText, await StringEncryptor.DecryptAsync(encrypted1, TestPassPhrase));
     }
 
     // تست متد مدرن بدون نیاز به IV ایستا همراه با متن فارسی و یونیکد
@@ -130,9 +140,11 @@ public class StringEncryptorTests
     {
         const string unicodeText = "رمز عبور آزمایشی: سایه‌بان 🔐";
         string encrypted = await StringEncryptor.EncryptAsync(unicodeText, TestPassPhrase);
+        string encryptedAgain = await StringEncryptor.EncryptAsync(unicodeText, TestPassPhrase);
         string decrypted = await StringEncryptor.DecryptAsync(encrypted, TestPassPhrase);
 
         Assert.True(StringEncryptor.IsModernEncryptedFormat(encrypted));
+        Assert.Equal(encrypted, encryptedAgain);
         Assert.Equal(unicodeText, decrypted);
     }
 
@@ -155,7 +167,7 @@ public class StringEncryptorTests
     {
         string encrypted = await StringEncryptor.EncryptAsync(TestPlainText, TestPassPhrase);
         byte[] bytes = Convert.FromBase64String(encrypted);
-        bytes[40] ^= 0x01; // تغییر یک بیت در ناحیه تگ احراز اصالت
+        bytes[^1] ^= 0x01; // تغییر یک بیت در تگ احراز اصالت
         string tampered = Convert.ToBase64String(bytes);
 
         await Assert.ThrowsAnyAsync<CryptographicException>(() =>
@@ -204,6 +216,15 @@ public class StringEncryptorTests
             StringEncryptor.DecryptAsync(legacyCipherText, TestInitVector, TestPassPhrase, allowLegacyFallback: false));
     }
 
+    [Fact]
+    public async Task DecryptAsync_LegacyV2Ciphertext_RemainsSupported()
+    {
+        string legacyCipherText = EncryptV2ForTest(TestPlainText, TestInitVector, TestPassPhrase);
+
+        Assert.True(StringEncryptor.IsModernEncryptedFormat(legacyCipherText));
+        Assert.Equal(TestPlainText, await StringEncryptor.DecryptAsync(legacyCipherText, TestInitVector, TestPassPhrase));
+    }
+
     // تست رمزگشایی رشته اتصال در فرمت مدرن بدون IV
     [Fact]
     public async Task DecryptConnectionStringAsync_WithoutIV_WithSeparator_DecryptsWithPrefix()
@@ -241,5 +262,60 @@ public class StringEncryptorTests
             cs.FlushFinalBlock();
         }
         return Convert.ToBase64String(ms.ToArray());
+    }
+
+    private static string EncryptV2ForTest(string plainText, string initVector, string passPhrase)
+    {
+        const int saltSize = 16;
+        const int nonceSize = 12;
+        const int tagSize = 16;
+        const int headerSize = 4 + 1 + saltSize + nonceSize;
+
+        byte[] ivBytes = Encoding.UTF8.GetBytes(initVector);
+        byte[] salt = Enumerable.Range(0, saltSize).Select(value => (byte)value).ToArray();
+        byte[] nonce = Enumerable.Range(0, nonceSize).Select(value => (byte)(value + 1)).ToArray();
+        byte[] passBytes = Encoding.UTF8.GetBytes(passPhrase);
+        byte[] plainBytes = Encoding.UTF8.GetBytes(plainText);
+        Span<byte> masterKey = stackalloc byte[32];
+        Span<byte> aesKey = stackalloc byte[32];
+
+        try
+        {
+            Rfc2898DeriveBytes.Pbkdf2(
+                passBytes,
+                salt,
+                masterKey,
+                210_000,
+                HashAlgorithmName.SHA512);
+            HKDF.DeriveKey(
+                HashAlgorithmName.SHA512,
+                masterKey,
+                aesKey,
+                ivBytes,
+                "SayehBanTools.StringEncryptor.v2.WithIV"u8);
+
+            byte[] output = new byte[headerSize + tagSize + plainBytes.Length];
+            "SBE\x02"u8.CopyTo(output);
+            output[4] = 0x02;
+            salt.CopyTo(output, 5);
+            nonce.CopyTo(output, 5 + saltSize);
+
+            Span<byte> tag = output.AsSpan(headerSize, tagSize);
+            Span<byte> cipherText = output.AsSpan(headerSize + tagSize);
+            byte[] associatedData = new byte[headerSize + ivBytes.Length];
+            output.AsSpan(0, headerSize).CopyTo(associatedData);
+            ivBytes.CopyTo(associatedData, headerSize);
+
+            using AesGcm aesGcm = new AesGcm(aesKey, tagSize);
+            aesGcm.Encrypt(nonce, plainBytes, cipherText, tag, associatedData);
+            return Convert.ToBase64String(output);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(passBytes);
+            CryptographicOperations.ZeroMemory(plainBytes);
+            CryptographicOperations.ZeroMemory(masterKey);
+            CryptographicOperations.ZeroMemory(aesKey);
+        }
     }
 }

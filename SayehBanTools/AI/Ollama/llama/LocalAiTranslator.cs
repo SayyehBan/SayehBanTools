@@ -104,11 +104,65 @@ if (_pendingSystemPrompt != null && !string.IsNullOrWhiteSpace(_pendingSystemPro
     }
 
     /// <summary>
+    /// ترجمه یک متن با پشتیبانی از CancellationToken
+    /// </summary>
+    public async Task<string> TranslateAsync(string text, string sourceLang, string targetLang, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return string.Empty;
+
+        if (!_isInitialized)
+            throw new InvalidOperationException("ترجمه‌کننده مقداردهی اولیه نشده. ابتدا InitializeAsync را فراخوانی کنید یا پرامپت سیستم را در سازنده بدهید.");
+
+        string prompt = $"Translate this text from {sourceLang} to {targetLang} exactly as instructed:\n\n{text}";
+        var result = new StringBuilder();
+
+        await foreach (var chunk in _chat.SendAsAsync(OllamaSharp.Models.Chat.ChatRole.User, prompt).WithCancellation(cancellationToken))
+        {
+            result.Append(chunk);
+        }
+
+        return result.ToString().Trim().Trim('"').Trim();
+    }
+
+    /// <summary>
+    /// ارسال پرامپت با پشتیبانی از CancellationToken
+    /// </summary>
+    public async Task<string> AskAsync(string userPrompt, CancellationToken cancellationToken)
+    {
+        if (!_isInitialized)
+            throw new InvalidOperationException("ترجمه‌کننده مقداردهی اولیه نشده.");
+
+        var result = new StringBuilder();
+        await foreach (var chunk in _chat.SendAsAsync(OllamaSharp.Models.Chat.ChatRole.User, userPrompt).WithCancellation(cancellationToken))
+        {
+            result.Append(chunk);
+        }
+        return result.ToString().Trim();
+    }
+
+    /// <summary>
+    /// دریافت لیست مدل‌های نصب‌شده روی سرور Ollama
+    /// </summary>
+    public static async Task<IReadOnlyList<string>> ListModelsAsync(string baseUrl = "http://localhost:11434", CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(baseUrl))
+            return Array.Empty<string>();
+
+        using var client = new OllamaApiClient(new Uri(baseUrl.Trim().TrimEnd('/')));
+        var models = await client.ListLocalModelsAsync(cancellationToken);
+        return models
+            .Select(m => m.Name)
+            .Where(n => !string.IsNullOrWhiteSpace(n))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    /// <summary>
     /// پاک‌سازی منابع
     /// </summary>
     public void Dispose()
     {
-        // OllamaSharp خودش dispose نمی‌خواد، اما اگر بعداً HttpClient اضافه شد، اینجا بذار
-        // فعلاً خالی
+        (_ollamaClient as IDisposable)?.Dispose();
     }
 }

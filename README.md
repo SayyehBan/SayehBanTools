@@ -129,6 +129,8 @@ string encrypted = await StringEncryptor.EncryptAsync("text", "initVector", "pas
 string decrypted = await StringEncryptor.DecryptAsync(encrypted, "initVector", "passPhrase");
 ```
 
+> ⚠️ رمزگذاری به‌صورت قطعی انجام می‌شود؛ متن و کلیدهای یکسان، متن رمز‌شده‌ی یکسان می‌دهند و برابری مقادیر رمز‌شده قابل مشاهده است. از این روش برای ذخیره رمز عبور کاربر استفاده نکنید.
+
 ### تولید مقادیر
 
 ```csharp
