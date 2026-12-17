@@ -184,6 +184,32 @@
             نمای ماهانه تقویم (مشابه نمای جدول ماهانه time.ir)
             </summary>
         </member>
+        <member name="T:SayehBanTools.API.Language.CountriesApiClient">
+            <summary>
+            کلاینت مشترک فراخوانی سرویس کشورها، زبان‌های کشور، پیش‌شماره‌ها و مناطق زمانی از API_Language
+            </summary>
+        </member>
+        <member name="M:SayehBanTools.API.Language.CountriesApiClient.GetAllCountriesAsync(System.String,System.String,System.Boolean,System.String,RestSharp.IRestClient,System.Threading.CancellationToken)">
+            <summary>دریافت لیست کامل کشورها از API_Language</summary>
+        </member>
+        <member name="M:SayehBanTools.API.Language.CountriesApiClient.GetCountryByIdAsync(System.String,System.Nullable{System.Int32},System.String,System.String,RestSharp.IRestClient,System.Threading.CancellationToken)">
+            <summary>دریافت اطلاعات کامل یک کشور بر اساس شناسه یا کد دوحرفی</summary>
+        </member>
+        <member name="M:SayehBanTools.API.Language.CountriesApiClient.SearchCountriesAsync(System.String,System.String,System.String,System.Int32,RestSharp.IRestClient,System.Threading.CancellationToken)">
+            <summary>جستجوی کشورها در API_Language</summary>
+        </member>
+        <member name="M:SayehBanTools.API.Language.CountriesApiClient.GetCountryLanguagesAsync(System.String,System.Nullable{System.Int32},System.String,System.String,RestSharp.IRestClient,System.Threading.CancellationToken)">
+            <summary>دریافت لیست زبان‌های رایج یک کشور (ارتباط یک‌به‌چند)</summary>
+        </member>
+        <member name="M:SayehBanTools.API.Language.CountriesApiClient.GetTimeZonesAsync(System.String,System.String,System.String,System.String,RestSharp.IRestClient,System.Threading.CancellationToken)">
+            <summary>دریافت لیست استانداردهای زمانی کشورها</summary>
+        </member>
+        <member name="M:SayehBanTools.API.Language.CountriesApiClient.GetPhoneCodesAsync(System.String,System.String,System.String,RestSharp.IRestClient,System.Threading.CancellationToken)">
+            <summary>دریافت لیست پیش‌شماره تلفن کشورها (برای پیامک و شماره‌گیری)</summary>
+        </member>
+        <member name="M:SayehBanTools.API.Language.CountriesApiClient.GetLanguagesWithCountriesAsync(System.String,System.String,System.String,RestSharp.IRestClient,System.Threading.CancellationToken)">
+            <summary>دریافت لیست زبان‌ها به همراه کشور، پیش‌شماره، موقعیت زمانی و نوع گاه‌شمار</summary>
+        </member>
         <member name="T:SayehBanTools.API.Language.LanguagesCode">
             <summary>
             کلاس برای دریافت کدهای زبان از API.
@@ -2328,6 +2354,45 @@
              شناسه ها
             </summary>
         </member>
+        <member name="T:SayehBanTools.Model.Entities.CountrySpokenLanguageDto">
+            <summary>
+            مدل مشترک زبان‌های رایج در هر کشور (ارتباط یک‌به‌چند کشور و زبان‌ها)
+            </summary>
+        </member>
+        <member name="T:SayehBanTools.Model.Entities.CountryInfoDto">
+            <summary>
+            مدل جامع مشترک کشور جهت استفاده در تمام میکروسرویس‌ها بدون نیاز به تکرار مدل
+            </summary>
+        </member>
+        <member name="P:SayehBanTools.Model.Entities.CountryInfoDto.TimeZones">
+            <summary>فهرست استانداردهای زمانی کشور (استخراج‌شده از TimeZonesJson)</summary>
+        </member>
+        <member name="P:SayehBanTools.Model.Entities.CountryInfoDto.CalendarTypes">
+            <summary>فهرست نوع‌های گاه‌شمار کشور (استخراج‌شده از CalendarTypesJson)</summary>
+        </member>
+        <member name="P:SayehBanTools.Model.Entities.CountryInfoDto.SpokenLanguages">
+            <summary>فهرست زبان‌های رایج در کشور (استخراج‌شده از SpokenLanguagesJson)</summary>
+        </member>
+        <member name="T:SayehBanTools.Model.Entities.CountryTimeZoneItemDto">
+            <summary>
+            مدل مشترک آیتم استاندارد زمانی هر کشور برای کامپوننت انتخابگر موقعیت زمانی
+            </summary>
+        </member>
+        <member name="T:SayehBanTools.Model.Entities.CountryPhoneCodeItemDto">
+            <summary>
+            مدل مشترک پیش‌شماره تلفن کشورها برای پیامک و شماره‌گیری
+            </summary>
+        </member>
+        <member name="T:SayehBanTools.Model.Entities.CountryLanguageDetailDto">
+            <summary>
+            مدل مشترک ارتباط یک‌به‌چند کشور و زبان به‌همراه تنظیمات تحلیلگر زبان
+            </summary>
+        </member>
+        <member name="T:SayehBanTools.Model.Entities.LanguageWithCountryDto">
+            <summary>
+            مدل مشترک زبان به همراه اطلاعات کشور مرجع، پیش‌شماره، موقعیت زمانی و نوع گاه‌شمار
+            </summary>
+        </member>
         <member name="T:SayehBanTools.Model.Entities.VM_Language">
             <summary>
             دسته‌بندی‌ زبان
@@ -3658,6 +3723,27 @@
             <summary>
             آدرس API دریافت تمام تنظیمات زبان
             </summary>
+        </member>
+        <member name="F:SayehBanTools.Utilities.Constants.ApiConstants.ApiAddressCountriesGetAll">
+            <summary>آدرس API دریافت لیست کامل کشورها</summary>
+        </member>
+        <member name="F:SayehBanTools.Utilities.Constants.ApiConstants.ApiAddressCountriesGetById">
+            <summary>آدرس API دریافت یک کشور با شناسه یا کد</summary>
+        </member>
+        <member name="F:SayehBanTools.Utilities.Constants.ApiConstants.ApiAddressCountriesSearch">
+            <summary>آدرس API جستجوی کشورها</summary>
+        </member>
+        <member name="F:SayehBanTools.Utilities.Constants.ApiConstants.ApiAddressCountriesGetLanguages">
+            <summary>آدرس API دریافت زبان‌های کشور</summary>
+        </member>
+        <member name="F:SayehBanTools.Utilities.Constants.ApiConstants.ApiAddressCountriesGetTimeZones">
+            <summary>آدرس API دریافت استانداردهای زمانی کشورها</summary>
+        </member>
+        <member name="F:SayehBanTools.Utilities.Constants.ApiConstants.ApiAddressCountriesGetPhoneCodes">
+            <summary>آدرس API دریافت پیش‌شماره‌های کشورها</summary>
+        </member>
+        <member name="F:SayehBanTools.Utilities.Constants.ApiConstants.ApiAddressLanguagesGetWithCountries">
+            <summary>آدرس API دریافت لیست زبان‌ها همراه با کشور و تنظیمات</summary>
         </member>
         <member name="F:SayehBanTools.Utilities.Constants.ExpressionConstants.ExpressionEmail">
             <summary>
