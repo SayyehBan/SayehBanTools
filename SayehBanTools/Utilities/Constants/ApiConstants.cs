@@ -21,6 +21,8 @@ public class ApiConstants
     public const string ApiAddressCountriesGetAll = "api/Countries/GetAll";
     /// <summary>آدرس API دریافت یک کشور با شناسه یا کد</summary>
     public const string ApiAddressCountriesGetById = "api/Countries/GetById";
+    /// <summary>آدرس API واکشی گروهی کشورها بر اساس آرایه شناسه‌ها</summary>
+    public const string ApiAddressCountriesGetByIds = "api/Countries/GetByIds";
     /// <summary>آدرس API جستجوی کشورها</summary>
     public const string ApiAddressCountriesSearch = "api/Countries/Search";
     /// <summary>آدرس API دریافت زبان‌های کشور</summary>

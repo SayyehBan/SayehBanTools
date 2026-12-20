@@ -195,6 +195,9 @@
         <member name="M:SayehBanTools.API.Language.CountriesApiClient.GetCountryByIdAsync(System.String,System.Nullable{System.Int32},System.String,System.String,RestSharp.IRestClient,System.Threading.CancellationToken)">
             <summary>دریافت اطلاعات کامل یک کشور بر اساس شناسه یا کد دوحرفی</summary>
         </member>
+        <member name="M:SayehBanTools.API.Language.CountriesApiClient.GetCountriesByIdsAsync(System.String,System.Collections.Generic.IEnumerable{System.Int32},System.String,RestSharp.IRestClient,System.Threading.CancellationToken)">
+            <summary>واکشی گروهی کشورها با ارسال آرایه شناسه‌ها از API_Language (Redis -> Elasticsearch -> SQL)</summary>
+        </member>
         <member name="M:SayehBanTools.API.Language.CountriesApiClient.SearchCountriesAsync(System.String,System.String,System.String,System.Int32,RestSharp.IRestClient,System.Threading.CancellationToken)">
             <summary>جستجوی کشورها در API_Language</summary>
         </member>
@@ -3729,6 +3732,9 @@
         </member>
         <member name="F:SayehBanTools.Utilities.Constants.ApiConstants.ApiAddressCountriesGetById">
             <summary>آدرس API دریافت یک کشور با شناسه یا کد</summary>
+        </member>
+        <member name="F:SayehBanTools.Utilities.Constants.ApiConstants.ApiAddressCountriesGetByIds">
+            <summary>آدرس API واکشی گروهی کشورها بر اساس آرایه شناسه‌ها</summary>
         </member>
         <member name="F:SayehBanTools.Utilities.Constants.ApiConstants.ApiAddressCountriesSearch">
             <summary>آدرس API جستجوی کشورها</summary>

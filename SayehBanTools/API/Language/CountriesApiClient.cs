@@ -60,6 +60,32 @@ public static class CountriesApiClient
         return JsonSerializer.Deserialize<CountryInfoDto>(response.Content, JsonOptions);
     }
 
+    /// <summary>واکشی گروهی کشورها با ارسال آرایه شناسه‌ها از API_Language (Redis -> Elasticsearch -> SQL)</summary>
+    public static async Task<List<CountryInfoDto>> GetCountriesByIdsAsync(
+        string apiBaseUrl,
+        IEnumerable<int> ids,
+        string languageCode = "fa",
+        IRestClient? client = null,
+        CancellationToken cancellationToken = default)
+    {
+        var distinctIds = ids.Where(x => x > 0).Distinct().ToList();
+        if (distinctIds.Count == 0) return [];
+
+        var baseUri = (apiBaseUrl ?? ApiConstants.DefaultApiLink).TrimEnd('/');
+        var restClient = client ?? new RestClient(baseUri, configureRestClient: options =>
+        {
+            options.Timeout = TimeSpan.FromSeconds(10);
+        });
+        var request = new RestRequest(ApiConstants.ApiAddressCountriesGetByIds, Method.Post);
+        request.AddJsonBody(new { ids = distinctIds, languageCode });
+
+        var response = await restClient.ExecuteAsync(request, cancellationToken);
+        if (!response.IsSuccessful || string.IsNullOrWhiteSpace(response.Content))
+            return [];
+
+        return JsonSerializer.Deserialize<List<CountryInfoDto>>(response.Content, JsonOptions) ?? [];
+    }
+
     /// <summary>جستجوی کشورها در API_Language</summary>
     public static async Task<List<CountryInfoDto>> SearchCountriesAsync(
         string apiBaseUrl,
