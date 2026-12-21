@@ -23,6 +23,16 @@ public enum CalendarHolidayType : byte
 }
 
 /// <summary>
+/// حال و هوای مناسبت (روز معمولی، جشن یا عزاداری)
+/// </summary>
+public enum CalendarOccasionMood : byte
+{
+    Normal = 0,
+    Celebration = 1,
+    Mourning = 2
+}
+
+/// <summary>
 /// جزئیات یک مناسبت روز در پاسخ API تقویم
 /// </summary>
 public class CalendarOccasionItemDto
@@ -37,8 +47,12 @@ public class CalendarOccasionItemDto
     public bool IsCeremonialHoliday { get; set; }
     public byte OccasionScope { get; set; }
     public string OccasionScopeTitle { get; set; } = string.Empty;
+    public byte OccasionMood { get; set; }
+    public string OccasionMoodTitle { get; set; } = string.Empty;
     public byte HolidayType { get; set; }
     public string HolidayTypeTitle { get; set; } = string.Empty;
+    public byte OccasionMood { get; set; }
+    public string OccasionMoodTitle { get; set; } = string.Empty;
     public string LanguageCode { get; set; } = "fa";
     public string SourceLanguageCode { get; set; } = "fa";
     public bool IsTranslated { get; set; }
@@ -83,6 +97,8 @@ public class CalendarDayInfoDto
     public string HolidayTypeTitle { get; set; } = string.Empty;
     public byte OccasionScope { get; set; }
     public string OccasionScopeTitle { get; set; } = string.Empty;
+    public byte OccasionMood { get; set; }
+    public string OccasionMoodTitle { get; set; } = string.Empty;
 
     public string? NationalOccasionSummary { get; set; }
     public string? GlobalOccasionSummary { get; set; }
@@ -108,6 +124,8 @@ public class CalendarDayBannerDto
     public bool IsHoliday { get; set; }
     public string HolidayTypeTitle { get; set; } = string.Empty;
     public string OccasionScopeTitle { get; set; } = string.Empty;
+    public byte OccasionMood { get; set; }
+    public string OccasionMoodTitle { get; set; } = string.Empty;
     public string BannerText { get; set; } = string.Empty;
     public string BannerTextNativeDigits { get; set; } = string.Empty;
     public DateTime UtcTimestamp { get; set; }
