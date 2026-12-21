@@ -51,8 +51,6 @@ public class CalendarOccasionItemDto
     public string OccasionMoodTitle { get; set; } = string.Empty;
     public byte HolidayType { get; set; }
     public string HolidayTypeTitle { get; set; } = string.Empty;
-    public byte OccasionMood { get; set; }
-    public string OccasionMoodTitle { get; set; } = string.Empty;
     public string LanguageCode { get; set; } = "fa";
     public string SourceLanguageCode { get; set; } = "fa";
     public bool IsTranslated { get; set; }

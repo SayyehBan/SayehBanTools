@@ -164,6 +164,11 @@
             نوع تعطیلی روز (غیرتعطیل، تعطیل معمولی هفتگی، تعطیل مراسمی/مناسبتی یا هر دو)
             </summary>
         </member>
+        <member name="T:SayehBanTools.API.Calendar.CalendarOccasionMood">
+            <summary>
+            حال و هوای مناسبت (روز معمولی، جشن یا عزاداری)
+            </summary>
+        </member>
         <member name="T:SayehBanTools.API.Calendar.CalendarOccasionItemDto">
             <summary>
             جزئیات یک مناسبت روز در پاسخ API تقویم
